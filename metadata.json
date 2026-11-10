@@ -1,0 +1,6 @@
+{
+  "name": "Sentiments — Digital Gifting & Editorial Keepsakes",
+  "description": "An emotionally driven, 3D-immersive digital gifting and letter-sending experience blending Soft Romantic Editorial stationery with Cinematic Midnight Romance atmosphere.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

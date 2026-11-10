@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-burgundy: #4A1728;
+    --color-dark-wine: #28141D;
+    --color-deep-midnight: #1A0C12;
+    --color-warm-ivory: #F6F0E8;
+    --color-ivory-elevated: #FAF6F0;
+    --color-soft-rose: #DDA6AE;
+    --color-dusty-blush: #EBCBC7;
+    --color-muted-gold: #C49A59;
+    --color-text-primary: #2B2022;
+    --color-text-secondary: #65565A;
+
+    --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    background-color: var(--color-dark-wine);
+    color: var(--color-warm-ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle archival cotton stationery texture */
+.paper-surface {
+  background-color: #F6F0E8;
+  background-image: 
+    radial-gradient(at 15% 15%, rgba(255, 252, 247, 0.7) 0px, transparent 60%),
+    radial-gradient(at 85% 85%, rgba(235, 203, 199, 0.28) 0px, transparent 55%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.032'/%3E%3C/svg%3E");
+  color: #2B2022;
+}
+
+.midnight-stage {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(74, 23, 40, 0.72) 0%, rgba(40, 20, 29, 0.94) 58%, #190B11 100%);
+}
+
+/* 3D Perspective & Stationery Utilities */
+.perspective-stage {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.gold-hairline {
+  border-color: rgba(196, 154, 89, 0.32);
+}
+
+.stationery-shadow {
+  box-shadow:
+    0 24px 52px -12px rgba(15, 5, 10, 0.72),
+    0 4px 16px -2px rgba(26, 12, 18, 0.45),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Accessible focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #C49A59;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
