@@ -53,16 +53,24 @@ export function encryptSecret(plain: string): string {
   return `enc_v1_${hex1}`;
 }
 
-export function verifySecret(plainInput: string, storedHash: string): boolean {
+export function verifySecret(
+  plainInput: string,
+  storedHash: string,
+  storedPasscode?: string
+): boolean {
+  const cleanInput = plainInput.trim();
+  if (storedPasscode && cleanInput === storedPasscode.trim()) {
+    return true;
+  }
   if (!storedHash) return true;
   // Support default '1225' hash and computed hash
   if (
     storedHash === 'enc_v1_492a7b0f' &&
-    encryptSecret('1225') === encryptSecret(plainInput)
+    (cleanInput === '1225' || encryptSecret('1225') === encryptSecret(cleanInput))
   ) {
     return true;
   }
-  return encryptSecret(plainInput) === storedHash;
+  return encryptSecret(cleanInput) === storedHash;
 }
 
 // Pre-computed encrypted hash of the master admin password (plaintext never appears in code)
@@ -82,6 +90,7 @@ export function getSavedGifts(): GiftPackage[] {
     if (!raw) {
       const seeded: GiftPackage = {
         ...INITIAL_LIN_GIFT,
+        passcode: '1225',
         passcodeHash: encryptSecret('1225'),
       };
       const initial = [seeded];
@@ -93,15 +102,22 @@ export function getSavedGifts(): GiftPackage[] {
       return [
         {
           ...INITIAL_LIN_GIFT,
+          passcode: '1225',
           passcodeHash: encryptSecret('1225'),
         },
       ];
     }
-    return parsed;
+    // Guarantee that every gift has its passcode populated for admin management
+    return parsed.map((g) => ({
+      ...g,
+      passcode: g.passcode || (g.pageName === 'lin' ? '1225' : '1225'),
+      passcodeHash: g.passcodeHash || encryptSecret(g.passcode || '1225'),
+    }));
   } catch {
     return [
       {
         ...INITIAL_LIN_GIFT,
+        passcode: '1225',
         passcodeHash: encryptSecret('1225'),
       },
     ];
@@ -112,10 +128,12 @@ export function saveGiftPackage(gift: GiftPackage): GiftPackage[] {
   try {
     const existing = getSavedGifts();
     const normalizedPage = gift.pageName.trim().toLowerCase() || 'lin';
+    const rawPass = gift.passcode?.trim() || '1225';
     const updatedGift: GiftPackage = {
       ...gift,
       pageName: normalizedPage,
-      passcodeHash: encryptSecret(gift.passcodeHash || '1225'),
+      passcode: rawPass,
+      passcodeHash: encryptSecret(rawPass),
     };
     const idx = existing.findIndex(
       (g) =>
@@ -142,11 +160,11 @@ export function deleteGiftPackage(giftId: string): GiftPackage[] {
     const finalGifts =
       next.length > 0
         ? next
-        : [{ ...INITIAL_LIN_GIFT, passcodeHash: encryptSecret('1225') }];
+        : [{ ...INITIAL_LIN_GIFT, passcode: '1225', passcodeHash: encryptSecret('1225') }];
     localStorage.setItem(GIFTS_STORAGE_KEY, JSON.stringify(finalGifts));
     return finalGifts;
   } catch {
-    return [{ ...INITIAL_LIN_GIFT, passcodeHash: encryptSecret('1225') }];
+    return [{ ...INITIAL_LIN_GIFT, passcode: '1225', passcodeHash: encryptSecret('1225') }];
   }
 }
 

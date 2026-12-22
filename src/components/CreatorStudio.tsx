@@ -6,6 +6,8 @@ import {
   Upload,
   Check,
   ArrowLeft,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   ArtPlateId,
@@ -47,7 +49,10 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   onBackToHome,
 }) => {
   const [selectedNoteIdx, setSelectedNoteIdx] = useState(0);
-  const [plainPasswordInput, setPlainPasswordInput] = useState('');
+  const [plainPasswordInput, setPlainPasswordInput] = useState(
+    gift.passcode || '1225'
+  );
+  const [showPasswordText, setShowPasswordText] = useState(true);
   const [newQuoteText, setNewQuoteText] = useState('');
   const [saveToast, setSaveToast] = useState(false);
 
@@ -123,13 +128,12 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   };
 
   const buildGiftWithEncryptedPassword = (): GiftPackage => {
-    if (plainPasswordInput.trim()) {
-      return {
-        ...gift,
-        passcodeHash: encryptSecret(plainPasswordInput.trim()),
-      };
-    }
-    return gift;
+    const finalPass = plainPasswordInput.trim() || gift.passcode || '1225';
+    return {
+      ...gift,
+      passcode: finalPass,
+      passcodeHash: encryptSecret(finalPass),
+    };
   };
 
   const triggerSave = () => {
@@ -221,13 +225,27 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
             <label className="block text-xs text-[#DDA6AE] mb-1">
               Set Password for Receiver
             </label>
-            <input
-              type="password"
-              value={plainPasswordInput}
-              onChange={(e) => setPlainPasswordInput(e.target.value)}
-              placeholder="Enter a new password"
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm font-mono text-[#F6F0E8]"
-            />
+            <div className="relative">
+              <input
+                type={showPasswordText ? 'text' : 'password'}
+                value={plainPasswordInput}
+                onChange={(e) => setPlainPasswordInput(e.target.value)}
+                placeholder="Enter a password"
+                className="w-full min-h-[44px] pl-3.5 pr-11 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm font-mono text-[#F6F0E8]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswordText((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#DDA6AE]/70 hover:text-[#F6F0E8] p-1 cursor-pointer"
+                aria-label={showPasswordText ? 'Hide password' : 'Show password'}
+              >
+                {showPasswordText ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 

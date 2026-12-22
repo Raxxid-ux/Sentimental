@@ -60,7 +60,7 @@ export const Screen01GiftOpening: React.FC<Screen01GiftOpeningProps> = ({
 
   const handlePasscodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (verifySecret(passcodeInput.trim(), gift.passcodeHash)) {
+    if (verifySecret(passcodeInput.trim(), gift.passcodeHash, gift.passcode)) {
       setPasscodeLocked(false);
       setPasscodeError(false);
       soundEngine.playCardTurn('next');

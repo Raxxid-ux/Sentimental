@@ -113,7 +113,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       return;
     }
 
-    if (!verifySecret(cleanPass, matchedGift.passcodeHash)) {
+    if (!verifySecret(cleanPass, matchedGift.passcodeHash, matchedGift.passcode)) {
       logAppEvent(
         'AUTH_ACCESS',
         'Receiver',

@@ -164,6 +164,7 @@ export interface GiftPackage {
   greetingTitle: string;
   introText: string;
   sealInitial: string;
+  passcode: string; // User password for access and admin management
   passcodeHash: string; // Encrypted password hash
   themeId: GiftThemeId;
   preferredYoutubeId?: string;
@@ -183,7 +184,7 @@ export const INITIAL_LIN_GIFT: GiftPackage = {
   introText:
     'Thirteen quiet notes and a personal letter, gathered to remind you of the warmth, perspective, and grace you bring into the world.',
   sealInitial: 'L',
-  // Encrypted hash of '1225'
+  passcode: '1225',
   passcodeHash: 'enc_v1_492a7b0f',
   themeId: 'eve_midnight',
   preferredYoutubeId: 'jdqcB_lKS1A',
