@@ -18,18 +18,25 @@
     --font-mono: 'JetBrains Mono', monospace;
   }
 
+  html, body {
+    overflow-x: hidden;
+  }
+
   body {
     background-color: var(--color-dark-wine);
     color: var(--color-warm-ivory);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, .font-editorial {
+  h1, h2, h3, h4 {
     font-family: var(--font-serif);
   }
+}
+
+@utility font-editorial {
+  font-family: var(--font-serif);
 }
 
 /* Subtle archival cotton stationery texture */

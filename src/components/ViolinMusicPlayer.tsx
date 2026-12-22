@@ -10,7 +10,7 @@ interface ViolinMusicPlayerProps {
 
 export const ViolinMusicPlayer: React.FC<ViolinMusicPlayerProps> = ({
   youtubeId = 'jdqcB_lKS1A',
-  musicTitle = 'The Last of Her Kind — Peter Gundry',
+  musicTitle = 'The Last of Her Kind by Peter Gundry',
   playSignal,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -66,7 +66,7 @@ export const ViolinMusicPlayer: React.FC<ViolinMusicPlayerProps> = ({
   };
 
   return (
-    <div className="fixed bottom-3 left-3 z-40">
+    <div className="fixed top-3 right-4 sm:top-auto sm:right-auto sm:bottom-3 sm:left-3 z-40">
       {/* Hidden YouTube Stream Engine */}
       <div
         className="w-px h-px overflow-hidden opacity-0 pointer-events-none fixed -left-96 -bottom-96"

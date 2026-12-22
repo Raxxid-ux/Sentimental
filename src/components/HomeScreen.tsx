@@ -284,8 +284,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* SMALL, UNIMPORTANT SETTINGS ICON IN THE BOTTOM RIGHT CORNER */}
-      <div className="fixed bottom-3 right-3 z-40">
+      {/* SMALL, UNIMPORTANT SETTINGS ICON (44x44px hit target; top right on mobile, bottom right on desktop) */}
+      <div className="fixed top-2 right-2 sm:top-auto sm:bottom-2 sm:right-2 z-40">
         <button
           type="button"
           onClick={() => {
@@ -294,9 +294,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             setShowSettingsModal(true);
           }}
           aria-label="Settings"
-          className="w-7 h-7 rounded-full bg-[#190B11]/55 hover:bg-[#28141D] border border-[#C49A59]/15 text-[#DDA6AE]/40 hover:text-[#F6F0E8] flex items-center justify-center transition-all cursor-pointer"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center group cursor-pointer"
         >
-          <Settings className="w-3 h-3" />
+          <span className="w-8 h-8 rounded-full bg-[#190B11]/70 group-hover:bg-[#28141D] border border-[#C49A59]/30 text-[#DDA6AE]/70 group-hover:text-[#F6F0E8] flex items-center justify-center transition-all">
+            <Settings className="w-3.5 h-3.5" />
+          </span>
         </button>
       </div>
 

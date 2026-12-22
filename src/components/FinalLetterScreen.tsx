@@ -62,17 +62,17 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
   return (
     <section
       aria-label="Final Personal Letter"
-      className="relative z-10 flex flex-col justify-between mx-auto w-full max-w-[540px] min-h-[calc(100vh-4rem)] px-5 py-6 sm:py-8"
+      className="relative z-10 flex flex-col justify-between mx-auto w-full max-w-[540px] min-h-[calc(100vh-4rem)] px-5 pt-6 pb-20 sm:py-8 sm:pb-14"
     >
       {/* Top Navigation */}
-      <header className="flex items-center justify-between gap-4">
+      <header className="flex items-center justify-between gap-2 sm:gap-4">
         <button
           type="button"
           onClick={() => {
             soundEngine.playCardTurn('prev');
             onBackToLastNote();
           }}
-          className="min-h-[44px] px-3 rounded-xl flex items-center gap-2 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] px-2 sm:px-3 rounded-xl flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <ArrowLeft
             className="w-4 h-4"
@@ -82,7 +82,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
         </button>
 
         <span
-          className="font-mono text-xs tracking-widest uppercase"
+          className="font-mono text-xs tracking-widest uppercase whitespace-nowrap"
           style={{ color: theme.accentGold }}
         >
           Personal Letter
@@ -94,7 +94,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
             soundEngine.playCardTurn('prev');
             onRestartGift();
           }}
-          className="min-h-[44px] px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium text-[#DDA6AE] hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] px-2 sm:px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium text-[#DDA6AE] hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Start Over</span>
@@ -206,7 +206,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                     key={idx}
                     className={
                       idx === 0
-                        ? 'first-letter:font-editorial first-letter:text-4xl first-letter:font-semibold first-letter:float-left first-letter:mr-2.5 first-letter:leading-none'
+                        ? 'first-letter:font-editorial first-letter:text-4xl first-letter:font-semibold first-letter:float-left first-letter:mr-2 first-letter:mt-0.5 first-letter:leading-[0.88]'
                         : ''
                     }
                   >

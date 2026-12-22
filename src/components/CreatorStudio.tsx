@@ -41,6 +41,63 @@ const ART_PLATE_OPTIONS: { id: ArtPlateId; label: string }[] = [
   { id: 'vinyl_warmth', label: 'Late Night Vinyl Record' },
 ];
 
+const MAX_PHOTO_DIMENSION = 1200;
+const PHOTO_QUALITY = 0.78;
+
+function isQuotaExceededError(err: unknown): boolean {
+  if (!(err instanceof DOMException)) return false;
+  return (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.code === 22 ||
+    err.code === 1014
+  );
+}
+
+function compressPhotoFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (width > MAX_PHOTO_DIMENSION || height > MAX_PHOTO_DIMENSION) {
+          if (width >= height) {
+            height = Math.round((height * MAX_PHOTO_DIMENSION) / width);
+            width = MAX_PHOTO_DIMENSION;
+          } else {
+            width = Math.round((width * MAX_PHOTO_DIMENSION) / height);
+            height = MAX_PHOTO_DIMENSION;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const webpDataUrl = canvas.toDataURL('image/webp', PHOTO_QUALITY);
+        const finalDataUrl = webpDataUrl.startsWith('data:image/webp')
+          ? webpDataUrl
+          : canvas.toDataURL('image/jpeg', PHOTO_QUALITY);
+        resolve(finalDataUrl);
+      } catch (err) {
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Image load failed'));
+    };
+    img.src = objectUrl;
+  });
+}
+
 export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   gift,
   onUpdateGift,
@@ -52,9 +109,10 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   const [plainPasswordInput, setPlainPasswordInput] = useState(
     gift.passcode || '1225'
   );
-  const [showPasswordText, setShowPasswordText] = useState(true);
+  const [showPasswordText, setShowPasswordText] = useState(false);
   const [newQuoteText, setNewQuoteText] = useState('');
   const [saveToast, setSaveToast] = useState(false);
+  const [storageError, setStorageError] = useState('');
 
   const activeNote: SentimentNote =
     gift.notes[selectedNoteIdx] || gift.notes[0];
@@ -97,16 +155,34 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
     }
   };
 
-  const handlePhotoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoFileUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        handleNoteChange('customImageUrl', reader.result);
+    setStorageError('');
+
+    try {
+      const compressedDataUrl = await compressPhotoFile(file);
+      try {
+        const probeKey = '__sentiments_photo_quota_probe__';
+        localStorage.setItem(probeKey, compressedDataUrl);
+        localStorage.removeItem(probeKey);
+      } catch (err) {
+        if (isQuotaExceededError(err)) {
+          setStorageError(
+            'Browser storage is full, so this photo could not be saved. Try removing an older photo or using an artwork style instead.'
+          );
+          return;
+        }
       }
-    };
-    reader.readAsDataURL(file);
+      handleNoteChange('customImageUrl', compressedDataUrl);
+    } catch {
+      setStorageError(
+        'We could not process that photo. Please try a different image file.'
+      );
+    }
   };
 
   const handleAddReceiverQuote = (e: React.FormEvent) => {
@@ -137,7 +213,20 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   };
 
   const triggerSave = () => {
+    setStorageError('');
     const updated = buildGiftWithEncryptedPassword();
+    try {
+      const probeKey = '__sentiments_save_probe__';
+      localStorage.setItem(probeKey, JSON.stringify(updated));
+      localStorage.removeItem(probeKey);
+    } catch (err) {
+      if (isQuotaExceededError(err)) {
+        setStorageError(
+          'Browser storage is full, so your changes could not be saved. Try removing a photo or switching a card to an artwork style.'
+        );
+        return;
+      }
+    }
     onSaveAndPublishGift(updated);
     logAppEvent(
       'GIFT_UPDATED',
@@ -192,6 +281,15 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
         </div>
       </div>
 
+      {storageError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-[#4A1728]/90 border border-[#DDA6AE]/50 px-4 py-3 text-xs text-[#F6F0E8] leading-relaxed"
+        >
+          {storageError}
+        </div>
+      )}
+
       {/* STEP 1: SIMPLE BASICS & DROPDOWN MENUS */}
       <div className="rounded-2xl bg-[#28141D]/90 border border-[#C49A59]/30 p-6 space-y-4">
         <h2 className="font-editorial text-2xl text-[#F6F0E8]">
@@ -200,10 +298,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-[#DDA6AE] mb-1">
+            <label
+              htmlFor="creator-recipient-name"
+              className="block text-xs text-[#DDA6AE] mb-1"
+            >
               Recipient Name (Page Name)
             </label>
             <input
+              id="creator-recipient-name"
               type="text"
               value={gift.recipientName}
               onChange={(e) => {
@@ -222,11 +324,15 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs text-[#DDA6AE] mb-1">
+            <label
+              htmlFor="creator-receiver-password"
+              className="block text-xs text-[#DDA6AE] mb-1"
+            >
               Set Password for Receiver
             </label>
             <div className="relative">
               <input
+                id="creator-receiver-password"
                 type={showPasswordText ? 'text' : 'password'}
                 value={plainPasswordInput}
                 onChange={(e) => setPlainPasswordInput(e.target.value)}
@@ -322,8 +428,11 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
           </h2>
 
           <div className="flex items-center gap-2">
-            <label className="text-xs text-[#DDA6AE]">How many cards:</label>
+            <label htmlFor="creator-card-count" className="text-xs text-[#DDA6AE]">
+              How many cards:
+            </label>
             <input
+              id="creator-card-count"
               type="number"
               min={1}
               max={30}
@@ -388,10 +497,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs text-[#DDA6AE] mb-1">
+              <label
+                htmlFor="creator-card-heading"
+                className="block text-xs text-[#DDA6AE] mb-1"
+              >
                 Heading
               </label>
               <input
+                id="creator-card-heading"
                 type="text"
                 value={activeNote.heading}
                 onChange={(e) => handleNoteChange('heading', e.target.value)}
@@ -400,10 +513,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs text-[#DDA6AE] mb-1">
+              <label
+                htmlFor="creator-card-message"
+                className="block text-xs text-[#DDA6AE] mb-1"
+              >
                 Message
               </label>
               <textarea
+                id="creator-card-message"
                 rows={4}
                 value={activeNote.message}
                 onChange={(e) => handleNoteChange('message', e.target.value)}
@@ -414,10 +531,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
             {activeNote.type === 'image' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-xs text-[#DDA6AE] mb-1">
+                  <label
+                    htmlFor="creator-art-plate"
+                    className="block text-xs text-[#DDA6AE] mb-1"
+                  >
                     Artwork Style
                   </label>
                   <select
+                    id="creator-art-plate"
                     value={activeNote.artPlate || 'perspective_window'}
                     onChange={(e) =>
                       handleNoteChange('artPlate', e.target.value)
@@ -433,13 +554,20 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[#DDA6AE] mb-1">
+                  <label
+                    htmlFor="creator-photo-upload"
+                    className="block text-xs text-[#DDA6AE] mb-1"
+                  >
                     Or Upload Photo
                   </label>
-                  <label className="min-h-[42px] px-3 rounded-xl bg-[#1A0C12] border border-dashed border-[#C49A59]/50 text-xs text-[#EBCBC7] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#4A1728]/30">
+                  <label
+                    htmlFor="creator-photo-upload"
+                    className="min-h-[42px] px-3 rounded-xl bg-[#1A0C12] border border-dashed border-[#C49A59]/50 text-xs text-[#EBCBC7] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#4A1728]/30"
+                  >
                     <Upload className="w-3.5 h-3.5 text-[#C49A59]" />
                     <span>Upload Photo</span>
                     <input
+                      id="creator-photo-upload"
                       type="file"
                       accept="image/*"
                       onChange={handlePhotoFileUpload}
@@ -480,8 +608,12 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
           <h2 className="font-editorial text-2xl text-[#F6F0E8]">
             3. Fading Quotes Behind Cards (Optional)
           </h2>
-          <label className="inline-flex items-center gap-2 text-xs text-[#DDA6AE] cursor-pointer">
+          <label
+            htmlFor="creator-show-quotes"
+            className="inline-flex items-center gap-2 text-xs text-[#DDA6AE] cursor-pointer"
+          >
             <input
+              id="creator-show-quotes"
               type="checkbox"
               checked={gift.showBackgroundQuotes}
               onChange={(e) =>
@@ -497,7 +629,11 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
         </div>
 
         <form onSubmit={handleAddReceiverQuote} className="flex gap-2">
+          <label htmlFor="creator-new-quote" className="sr-only">
+            Receiver Quote
+          </label>
           <input
+            id="creator-new-quote"
             type="text"
             value={newQuoteText}
             onChange={(e) => setNewQuoteText(e.target.value)}
@@ -543,10 +679,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-[#DDA6AE] mb-1">
+            <label
+              htmlFor="creator-letter-salutation"
+              className="block text-xs text-[#DDA6AE] mb-1"
+            >
               Greeting Line
             </label>
             <input
+              id="creator-letter-salutation"
               type="text"
               value={gift.letter.salutation}
               onChange={(e) =>
@@ -560,10 +700,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs text-[#DDA6AE] mb-1">
+            <label
+              htmlFor="creator-letter-sender"
+              className="block text-xs text-[#DDA6AE] mb-1"
+            >
               Your Name (Signature)
             </label>
             <input
+              id="creator-letter-sender"
               type="text"
               value={gift.letter.senderName}
               onChange={(e) =>
@@ -578,10 +722,14 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs text-[#DDA6AE] mb-1">
+          <label
+            htmlFor="creator-letter-message"
+            className="block text-xs text-[#DDA6AE] mb-1"
+          >
             Letter Message
           </label>
           <textarea
+            id="creator-letter-message"
             rows={6}
             value={gift.letter.paragraphs.join('\n\n')}
             onChange={(e) =>

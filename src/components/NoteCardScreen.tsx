@@ -318,103 +318,105 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
       }`}
     >
       {/* Top Bar: Navigation Back & Progress Indicator */}
-      <header className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playCardTurn('prev');
-            onBackToOpening();
-          }}
-          aria-label="Back to Gift Opening"
-          className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <ArrowLeft
-            className="w-4 h-4"
-            style={{ color: theme.accentSoft }}
-          />
-          <span>Back</span>
-        </button>
-
-        {/* Center Progress Indicator */}
-        <div
-          className="flex flex-col items-center flex-1 max-w-[160px]"
-          aria-live="polite"
-        >
-          <div className="flex items-center gap-2 text-xs font-mono tabular-nums tracking-wider text-[#F6F0E8]">
-            <span>
-              {note.index} of {totalNotes}
-            </span>
-          </div>
-          <div className="mt-1.5 w-full h-1 rounded-full bg-[#F6F0E8]/15 overflow-hidden">
-            <div
-              className="h-full transition-all duration-300 ease-out rounded-full"
-              style={{
-                width: `${progressPercentage}%`,
-                backgroundColor: theme.accentGold,
-              }}
-            />
-          </div>
-        </div>
-
-        {onSelectNoteIndex ? (
+      <div className="relative z-30">
+        <header className="flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setShowIndexSheet((prev) => !prev)}
-            aria-label={`Browse all ${totalNotes} cards`}
-            aria-expanded={showIndexSheet}
-            className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            onClick={() => {
+              soundEngine.playCardTurn('prev');
+              onBackToOpening();
+            }}
+            aria-label="Back to Gift Opening"
+            className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl flex items-center gap-1.5 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <BookOpen
+            <ArrowLeft
               className="w-4 h-4"
-              style={{ color: theme.accentGold }}
+              style={{ color: theme.accentSoft }}
             />
-            <span>Cards</span>
+            <span>Back</span>
           </button>
-        ) : (
-          <div className="w-[44px]" aria-hidden="true" />
-        )}
-      </header>
 
-      {/* Quick Card Drawer */}
-      {showIndexSheet && onSelectNoteIndex && (
-        <div className="my-2 p-3 rounded-2xl bg-[#1A0C12]/95 border border-[#C49A59]/40 shadow-2xl">
-          <div className="flex items-center justify-between mb-2 px-1">
-            <span className="text-xs font-medium text-[#DDA6AE]">
-              Select a Card (1 to {totalNotes})
-            </span>
+          {/* Center Progress Indicator */}
+          <div
+            className="flex flex-col items-center flex-1 max-w-[160px]"
+            aria-live="polite"
+          >
+            <div className="flex items-center gap-2 text-xs font-mono tabular-nums tracking-wider text-[#F6F0E8]">
+              <span>
+                {note.index} of {totalNotes}
+              </span>
+            </div>
+            <div className="mt-1.5 w-full h-1 rounded-full bg-[#F6F0E8]/15 overflow-hidden">
+              <div
+                className="h-full transition-all duration-300 ease-out rounded-full"
+                style={{
+                  width: `${progressPercentage}%`,
+                  backgroundColor: theme.accentGold,
+                }}
+              />
+            </div>
+          </div>
+
+          {onSelectNoteIndex ? (
             <button
               type="button"
-              onClick={() => setShowIndexSheet(false)}
-              className="text-xs text-[#C49A59] underline"
+              onClick={() => setShowIndexSheet((prev) => !prev)}
+              aria-label={`Browse all ${totalNotes} cards`}
+              aria-expanded={showIndexSheet}
+              className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              Close
+              <BookOpen
+                className="w-4 h-4"
+                style={{ color: theme.accentGold }}
+              />
+              <span>Cards</span>
             </button>
+          ) : (
+            <div className="w-[44px]" aria-hidden="true" />
+          )}
+        </header>
+
+        {/* Quick Card Drawer (compact scrollable overlay so footer stays on-fold) */}
+        {showIndexSheet && onSelectNoteIndex && (
+          <div className="absolute inset-x-0 top-full mt-2 z-30 p-3 rounded-2xl bg-[#1A0C12]/95 backdrop-blur-md border border-[#C49A59]/40 shadow-2xl max-h-[180px] overflow-y-auto">
+            <div className="flex items-center justify-between mb-2 px-1">
+              <span className="text-xs font-medium text-[#DDA6AE]">
+                Select a Card (1 to {totalNotes})
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowIndexSheet(false)}
+                className="min-h-[44px] min-w-[44px] px-2 -mr-1 inline-flex items-center justify-end text-xs text-[#C49A59] underline cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-1.5">
+              {Array.from({ length: totalNotes }, (_, idx) => {
+                const num = idx + 1;
+                const isCurrent = num === note.index;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => {
+                      onSelectNoteIndex(idx);
+                      setShowIndexSheet(false);
+                    }}
+                    className={`min-h-[36px] rounded-lg font-mono text-xs tabular-nums transition-colors cursor-pointer ${
+                      isCurrent
+                        ? 'bg-[#C49A59] text-[#28141D] font-semibold'
+                        : 'bg-white/10 text-[#F6F0E8] hover:bg-white/20'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="grid grid-cols-7 gap-1.5">
-            {Array.from({ length: totalNotes }, (_, idx) => {
-              const num = idx + 1;
-              const isCurrent = num === note.index;
-              return (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => {
-                    onSelectNoteIndex(idx);
-                    setShowIndexSheet(false);
-                  }}
-                  className={`min-h-[38px] rounded-lg font-mono text-xs tabular-nums transition-colors cursor-pointer ${
-                    isCurrent
-                      ? 'bg-[#C49A59] text-[#28141D] font-semibold'
-                      : 'bg-white/10 text-[#F6F0E8] hover:bg-white/20'
-                  }`}
-                >
-                  {num}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* FADING QUOTE BEHIND THE CARDS + REAL STACKED UPCOMING CARDS + ACTIVE CARD */}
       <div className="my-auto py-4 relative perspective-stage">
@@ -460,15 +462,17 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
           {upcomingNotes[1] && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 paper-surface rounded-[20px] border border-[#C49A59]/25 overflow-hidden select-none"
+              className="pointer-events-none absolute inset-0 paper-surface rounded-[20px] border border-[#C49A59]/30 overflow-hidden select-none"
               style={{
                 backgroundColor: theme.cardBg,
                 color: theme.cardText,
                 zIndex: 1,
                 transform: `translate3d(0px, ${
-                  16 - dragProgress * 6
-                }px, -40px) scale(${0.91 + dragProgress * 0.04}) rotateZ(1.2deg)`,
-                opacity: 0.55 + dragProgress * 0.2,
+                  26 - dragProgress * 12
+                }px, -34px) scale(${0.93 + dragProgress * 0.035}) rotateZ(${
+                  2.1 - dragProgress * 0.7
+                }deg)`,
+                opacity: 0.68 + dragProgress * 0.2,
                 transition: isDragging
                   ? 'none'
                   : 'transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease',
@@ -480,7 +484,7 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
           {upcomingNotes[0] && (
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 paper-surface rounded-[20px] stationery-shadow border border-[#C49A59]/35 overflow-hidden select-none ${
+              className={`pointer-events-none absolute inset-0 paper-surface rounded-[20px] stationery-shadow border border-[#C49A59]/40 overflow-hidden select-none ${
                 upcomingNotes[0].type === 'image'
                   ? 'p-4 sm:p-5 pb-8'
                   : 'px-6 py-8 sm:px-8 sm:py-9 pb-10'
@@ -490,11 +494,11 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
                 color: theme.cardText,
                 zIndex: 2,
                 transform: `translate3d(0px, ${
-                  8 - dragProgress * 8
-                }px, ${-20 + dragProgress * 16}px) scale(${
-                  0.955 + dragProgress * 0.045
-                }) rotateZ(${-0.8 + dragProgress * 0.8}deg)`,
-                opacity: 0.82 + dragProgress * 0.18,
+                  14 - dragProgress * 14
+                }px, ${-16 + dragProgress * 16}px) scale(${
+                  0.965 + dragProgress * 0.035
+                }) rotateZ(${-1.4 + dragProgress * 1.4}deg)`,
+                opacity: 0.88 + dragProgress * 0.12,
                 transition: isDragging
                   ? 'none'
                   : 'transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease',
@@ -661,7 +665,7 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
                         key={pIdx}
                         className={
                           pIdx === 0
-                            ? 'first-letter:font-editorial first-letter:text-3xl first-letter:font-semibold first-letter:mr-1'
+                            ? 'first-letter:font-editorial first-letter:text-3xl first-letter:font-semibold first-letter:mr-0.5 first-letter:leading-none'
                             : ''
                         }
                       >
@@ -672,12 +676,12 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
                 </div>
 
                 <div
-                  className={`pt-3 border-t border-[#C49A59]/25 flex items-center justify-between text-xs font-editorial italic text-[#65565A] ${
+                  className={`pt-3 border-t border-[#C49A59]/25 flex items-start justify-between gap-3 text-xs font-editorial italic text-[#65565A] ${
                     hasCornerRibbon ? 'pr-16' : ''
                   }`}
                 >
-                  <span>Sentiments Keepsake</span>
-                  <span className="truncate max-w-[175px]">
+                  <span className="shrink-0">Sentiments Keepsake</span>
+                  <span className="text-right leading-snug">
                     “{note.echoQuote}”
                   </span>
                 </div>
@@ -696,7 +700,12 @@ export const NoteCardScreen: React.FC<NoteCardScreenProps> = ({
       </div>
 
       {/* Bottom Area: Empty by default (Swipe-First); Previous/Next buttons fade in ONLY after 8 seconds of inactivity */}
-      <footer className="h-[52px] flex items-center justify-center pt-1">
+      <footer
+        onPointerMove={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        className="min-h-[60px] flex items-center justify-center pt-4"
+      >
         <div
           className={`w-full grid grid-cols-2 gap-3 transition-all duration-700 ${
             showIdleNavButtons

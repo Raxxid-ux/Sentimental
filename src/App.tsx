@@ -13,7 +13,6 @@ import { HomeScreen } from './components/HomeScreen';
 import { Screen01GiftOpening } from './components/Screen01GiftOpening';
 import { NoteCardScreen } from './components/NoteCardScreen';
 import { FinalLetterScreen } from './components/FinalLetterScreen';
-import { StitchExplorationStudio } from './components/StitchExplorationStudio';
 import { CreatorStudio } from './components/CreatorStudio';
 import { AdminPanel } from './components/AdminPanel';
 import { ViolinMusicPlayer } from './components/ViolinMusicPlayer';
@@ -31,7 +30,6 @@ type AppWorkspaceMode =
   | 'home'
   | 'recipient'
   | 'creator'
-  | 'stitch_exploration'
   | 'admin';
 
 type RecipientStage = 'opening' | 'notes' | 'letter';
@@ -193,16 +191,18 @@ export default function App() {
     (recipientStage === 'notes' || recipientStage === 'letter');
 
   return (
-    <div className="min-h-screen w-full relative flex flex-col selection:bg-[#C49A59]/30 selection:text-[#F6F0E8]">
+    <div className="min-h-screen w-full relative flex flex-col overflow-x-hidden selection:bg-[#C49A59]/30 selection:text-[#F6F0E8]">
       {/* Atmospheric Background with Snowfall, Swipe Wind Response & Fading Receiver Quotes */}
       <MidnightAtmosphere
         activeQuote={currentNote?.echoQuote}
         receiverQuotes={gift.receiverQuotes}
         showBackgroundQuotes={
-          globalQuotesEnabled && gift.showBackgroundQuotes !== false
+          workspaceMode === 'recipient' &&
+          globalQuotesEnabled &&
+          gift.showBackgroundQuotes !== false
         }
         themeId={gift.themeId}
-        stage={workspaceMode === 'home' ? 'home' : recipientStage}
+        stage={workspaceMode === 'recipient' ? recipientStage : 'home'}
         reducedMotion={reducedMotion}
         snowfallEnabled={snowfallEnabled}
         windSignal={windSignal}
@@ -333,15 +333,6 @@ export default function App() {
               jumpToStage('opening', 0);
             }}
             onBackToHome={() => setWorkspaceMode('home')}
-          />
-        )}
-
-        {workspaceMode === 'stitch_exploration' && (
-          <StitchExplorationStudio
-            gift={gift}
-            reducedMotion={reducedMotion}
-            onToggleReducedMotion={() => setReducedMotion((prev) => !prev)}
-            onLaunchLiveFlowAt={(stage, idx = 0) => jumpToStage(stage, idx)}
           />
         )}
 

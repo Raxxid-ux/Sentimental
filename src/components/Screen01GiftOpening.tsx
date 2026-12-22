@@ -319,7 +319,7 @@ export const Screen01GiftOpening: React.FC<Screen01GiftOpeningProps> = ({
 
             {/* 3D Embossed Muted Gold Wax Seal */}
             <div
-              className="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-500 group-hover:scale-105"
+              className="absolute left-1/2 top-[53%] w-16 h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-500 group-hover:scale-105"
               style={{
                 transform: isOpening
                   ? 'translate3d(-50%, -50%, 34px) scale(0.75)'

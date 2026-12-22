@@ -15,7 +15,7 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
   // and its two flowing satin tails pivot from exact transform-origin (76px, 33px).
   return (
     <div
-      className="pointer-events-none absolute -bottom-[88px] right-1 z-30 w-[108px] h-[148px] select-none preserve-3d"
+      className="pointer-events-none absolute -bottom-[64px] right-1 z-30 w-[108px] h-[126px] select-none preserve-3d"
       aria-hidden="true"
       style={{
         transform: 'translateZ(24px)',
@@ -55,7 +55,7 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
       `}</style>
 
       <svg
-        viewBox="0 0 110 155"
+        viewBox="0 0 110 130"
         className="w-full h-full overflow-visible"
       >
         <defs>
@@ -206,12 +206,12 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
         >
           <path
             d="M 71 29
-               C 64 52, 50 76, 54 104
-               C 57 120, 48 134, 42 146
-               L 54 139
-               L 62 149
-               C 68 132, 75 114, 71 92
-               C 67 68, 77 48, 80 30 Z"
+               C 64 48, 52 68, 55 90
+               C 58 103, 50 114, 44 123
+               L 55 117
+               L 63 125
+               C 68 111, 74 96, 71 78
+               C 67 59, 77 44, 80 30 Z"
             fill={`url(#wineTailBack_${variant})`}
             stroke="#7A1D37"
             strokeWidth="0.55"
@@ -231,12 +231,12 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
         >
           <path
             d="M 72 28
-               C 83 50, 94 75, 85 105
-               C 80 122, 87 135, 94 148
-               L 81 140
-               L 72 150
-               C 66 134, 61 116, 68 94
-               C 75 70, 67 48, 66 29 Z"
+               C 82 46, 92 67, 84 91
+               C 80 105, 86 115, 92 125
+               L 80 118
+               L 72 126
+               C 66 113, 62 98, 68 80
+               C 75 61, 67 44, 66 29 Z"
             fill={`url(#wineTailFront_${variant})`}
             stroke="#9E2A4B"
             strokeWidth="0.65"
@@ -246,8 +246,8 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
           {/* Specular Silk Sheen Band */}
           <path
             d="M 70 32
-               C 78 53, 86 76, 78 103
-               C 74 119, 79 132, 84 142"
+               C 78 49, 85 68, 78 90
+               C 74 103, 79 113, 83 121"
             fill="none"
             stroke={`url(#silkSpecular_${variant})`}
             strokeWidth="3"
@@ -261,7 +261,7 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
 
           {/* Subtle Gold Selvedge Thread along Ribbon Edge */}
           <path
-            d="M 73 30 C 82 50, 92 75, 84 105 C 79 122, 86 135, 92 146"
+            d="M 73 30 C 81 46, 90 67, 83 91 C 79 105, 85 115, 90 123"
             fill="none"
             stroke="#C49A59"
             strokeWidth="0.45"
