@@ -19,6 +19,7 @@ import {
   SentimentNote,
 } from '../data/sentimentsData';
 import { EditorialArtPlate } from './EditorialArtPlate';
+import { CardCornerRibbon } from './CardCornerRibbon';
 import { encryptSecret, logAppEvent } from '../utils/storageAndLogs';
 
 interface CreatorStudioProps {
@@ -98,6 +99,24 @@ function compressPhotoFile(file: File): Promise<string> {
   });
 }
 
+// Solid masked chevron cap covers any engine drawn native arrow so only the 14px gold chevron shows
+const SelectChevron: React.FC = () => (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none absolute right-px top-px bottom-px w-[52px] rounded-r-[3px] bg-[#200D16] flex items-center justify-end pr-3"
+  >
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path
+        d="M3.25 5.25L7 9L10.75 5.25"
+        stroke="#C49A59"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </span>
+);
+
 export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   gift,
   onUpdateGift,
@@ -116,6 +135,9 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
 
   const activeNote: SentimentNote =
     gift.notes[selectedNoteIdx] || gift.notes[0];
+  const theme = GIFT_THEMES[gift.themeId] || GIFT_THEMES.eve_midnight;
+  const hasPreviewRibbon =
+    activeNote.index === 1 || activeNote.index === gift.notes.length;
 
   const handleNoteChange = (
     field: keyof SentimentNote,
@@ -239,19 +261,19 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
   };
 
   return (
-    <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Clean Header */}
-      <div className="rounded-2xl bg-[#28141D]/90 border border-[#C49A59]/40 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+    <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-5">
+      {/* Studio Top Bar */}
+      <div className="rounded-[4px] bg-[#28141D]/92 border border-[#C49A59]/35 px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
         <div>
           <button
             type="button"
             onClick={onBackToHome}
-            className="text-xs text-[#DDA6AE] hover:text-[#F6F0E8] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] px-2 -ml-2 -mt-1 rounded-[4px] text-xs text-[#DDA6AE] hover:text-[#F6F0E8] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </button>
-          <h1 className="mt-1 font-editorial text-3xl font-semibold text-[#F6F0E8]">
+          <h1 className="font-editorial text-3xl font-semibold text-[#F6F0E8]">
             Customize Gift
           </h1>
         </div>
@@ -260,7 +282,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
           <button
             type="button"
             onClick={triggerSave}
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#C49A59] text-[#28141D] font-semibold text-xs inline-flex items-center gap-1.5 shadow-md hover:bg-[#d5ab69] cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-[4px] bg-[#C49A59] text-[#200D16] font-sans font-semibold text-xs inline-flex items-center justify-center gap-1.5 shadow-md hover:bg-[#d5ab69] cursor-pointer whitespace-nowrap shrink-0"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{saveToast ? 'Saved' : 'Save Gift'}</span>
@@ -273,7 +295,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
               onSaveAndPublishGift(updated);
               onPreviewRecipientFlow();
             }}
-            className="min-h-[42px] px-4 py-2 rounded-xl paper-surface text-[#4A1728] font-semibold text-xs inline-flex items-center gap-1.5 shadow-md hover:bg-[#FAF6F0] cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-[4px] paper-surface text-[#4A1728] font-sans font-semibold text-xs inline-flex items-center justify-center gap-1.5 shadow-md hover:bg-[#FAF5EE] border border-[#C49A59]/50 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-[#4A1728]" />
             <span>Preview Gift</span>
@@ -284,466 +306,623 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({
       {storageError && (
         <div
           role="alert"
-          className="rounded-xl bg-[#4A1728]/90 border border-[#DDA6AE]/50 px-4 py-3 text-xs text-[#F6F0E8] leading-relaxed"
+          className="rounded-[4px] bg-[#4A1728]/90 border border-[#DDA6AE]/50 px-4 py-3 text-xs text-[#F6F0E8] leading-relaxed"
         >
           {storageError}
         </div>
       )}
 
-      {/* STEP 1: SIMPLE BASICS & DROPDOWN MENUS */}
-      <div className="rounded-2xl bg-[#28141D]/90 border border-[#C49A59]/30 p-6 space-y-4">
-        <h2 className="font-editorial text-2xl text-[#F6F0E8]">
-          1. Page Details and Theme
-        </h2>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Single Editorial Stationery Sheet Divided by 1px Gold Hairline Rules */}
+      <div className="rounded-[4px] bg-[#28141D]/92 border border-[#C49A59]/30 px-5 sm:px-8 divide-y divide-[#C49A59]/20 shadow-2xl">
+        {/* SECTION 1: PAGE DETAILS AND THEME */}
+        <section className="py-8 space-y-5">
           <div>
-            <label
-              htmlFor="creator-recipient-name"
-              className="block text-xs text-[#DDA6AE] mb-1"
-            >
-              Recipient Name (Page Name)
-            </label>
-            <input
-              id="creator-recipient-name"
-              type="text"
-              value={gift.recipientName}
-              onChange={(e) => {
-                const val = e.target.value;
-                onUpdateGift({
-                  ...gift,
-                  recipientName: val,
-                  pageName: val.toLowerCase().replace(/\s+/g, '') || 'gift',
-                  greetingTitle: `For ${val}`,
-                  sealInitial: val.trim().charAt(0).toUpperCase() || 'L',
-                });
-              }}
-              placeholder="e.g. Lin"
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
-            />
+            <span className="block font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
+              Step 01
+            </span>
+            <h2 className="mt-1 font-editorial text-2xl text-[#F6F0E8]">
+              Page Details and Theme
+            </h2>
           </div>
 
-          <div>
-            <label
-              htmlFor="creator-receiver-password"
-              className="block text-xs text-[#DDA6AE] mb-1"
-            >
-              Set Password for Receiver
-            </label>
-            <div className="relative">
-              <input
-                id="creator-receiver-password"
-                type={showPasswordText ? 'text' : 'password'}
-                value={plainPasswordInput}
-                onChange={(e) => setPlainPasswordInput(e.target.value)}
-                placeholder="Enter a password"
-                className="w-full min-h-[44px] pl-3.5 pr-11 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm font-mono text-[#F6F0E8]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPasswordText((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#DDA6AE]/70 hover:text-[#F6F0E8] p-1 cursor-pointer"
-                aria-label={showPasswordText ? 'Hide password' : 'Show password'}
-              >
-                {showPasswordText ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Theme Dropdown Menu & Opening Music Dropdown Menu */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="theme-dropdown"
-              className="block text-xs text-[#DDA6AE] mb-1"
-            >
-              Select Theme
-            </label>
-            <select
-              id="theme-dropdown"
-              value={gift.themeId}
-              onChange={(e) =>
-                onUpdateGift({
-                  ...gift,
-                  themeId: e.target.value as GiftThemeId,
-                })
-              }
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
-            >
-              {(Object.keys(GIFT_THEMES) as GiftThemeId[]).map((tKey) => {
-                const t = GIFT_THEMES[tKey];
-                return (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="music-dropdown"
-              className="block text-xs text-[#DDA6AE] mb-1"
-            >
-              Music While Opening the Gift
-            </label>
-            <select
-              id="music-dropdown"
-              value={gift.preferredYoutubeId || 'jdqcB_lKS1A'}
-              onChange={(e) => {
-                const found = MUSIC_TRACK_OPTIONS.find(
-                  (m) => m.youtubeId === e.target.value
-                );
-                onUpdateGift({
-                  ...gift,
-                  preferredYoutubeId: e.target.value,
-                  preferredMusicTitle: found
-                    ? `${found.title} by ${found.artist}`
-                    : 'Selected Song',
-                });
-              }}
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
-            >
-              {MUSIC_TRACK_OPTIONS.map((track) => (
-                <option key={track.id} value={track.youtubeId}>
-                  {track.title} by {track.artist}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* STEP 2: CARDS */}
-      <div className="rounded-2xl bg-[#28141D]/90 border border-[#C49A59]/30 p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-editorial text-2xl text-[#F6F0E8]">
-            2. Cards ({gift.notes.length})
-          </h2>
-
-          <div className="flex items-center gap-2">
-            <label htmlFor="creator-card-count" className="text-xs text-[#DDA6AE]">
-              How many cards:
-            </label>
-            <input
-              id="creator-card-count"
-              type="number"
-              min={1}
-              max={30}
-              value={gift.notes.length}
-              onChange={(e) =>
-                handleSetCardCount(parseInt(e.target.value, 10) || 1)
-              }
-              className="w-16 h-9 text-center font-mono text-xs rounded-lg bg-[#1A0C12] border border-[#C49A59]/40 text-[#F6F0E8]"
-            />
-          </div>
-        </div>
-
-        {/* Simple Card Selector Pills */}
-        <div className="flex flex-wrap gap-1.5">
-          {gift.notes.map((n, idx) => (
-            <button
-              key={n.id}
-              type="button"
-              onClick={() => setSelectedNoteIdx(idx)}
-              className={`min-h-[36px] px-3 rounded-lg font-mono text-xs transition-colors cursor-pointer ${
-                idx === selectedNoteIdx
-                  ? 'bg-[#C49A59] text-[#28141D] font-semibold'
-                  : 'bg-[#1A0C12] text-[#EBCBC7] border border-[#C49A59]/25 hover:bg-[#4A1728]/50'
-              }`}
-            >
-              Card {n.index}
-            </button>
-          ))}
-        </div>
-
-        {/* Selected Card Editor + Live Preview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#C49A59]">
-                Editing Card {activeNote.index} of {gift.notes.length}
-              </span>
-              <div className="flex items-center gap-1 bg-[#1A0C12] p-1 rounded-lg border border-[#C49A59]/25">
-                <button
-                  type="button"
-                  onClick={() => handleNoteChange('type', 'image')}
-                  className={`px-2.5 py-1 rounded text-xs cursor-pointer ${
-                    activeNote.type === 'image'
-                      ? 'bg-[#C49A59] text-[#28141D] font-semibold'
-                      : 'text-[#EBCBC7]'
-                  }`}
-                >
-                  With Photo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNoteChange('type', 'text')}
-                  className={`px-2.5 py-1 rounded text-xs cursor-pointer ${
-                    activeNote.type === 'text'
-                      ? 'bg-[#C49A59] text-[#28141D] font-semibold'
-                      : 'text-[#EBCBC7]'
-                  }`}
-                >
-                  Text Only
-                </button>
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
-                htmlFor="creator-card-heading"
-                className="block text-xs text-[#DDA6AE] mb-1"
+                htmlFor="creator-recipient-name"
+                className="block text-xs text-[#DDA6AE] mb-1.5"
               >
-                Heading
+                Recipient Name (Page Name)
               </label>
               <input
-                id="creator-card-heading"
+                id="creator-recipient-name"
                 type="text"
-                value={activeNote.heading}
-                onChange={(e) => handleNoteChange('heading', e.target.value)}
-                className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
+                value={gift.recipientName}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onUpdateGift({
+                    ...gift,
+                    recipientName: val,
+                    pageName: val.toLowerCase().replace(/\s+/g, '') || 'gift',
+                    greetingTitle: `For ${val}`,
+                    sealInitial: val.trim().charAt(0).toUpperCase() || 'L',
+                  });
+                }}
+                placeholder="For example Lin"
+                className="w-full min-h-[44px] h-[44px] px-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8]"
               />
             </div>
 
             <div>
               <label
-                htmlFor="creator-card-message"
-                className="block text-xs text-[#DDA6AE] mb-1"
+                htmlFor="creator-receiver-password"
+                className="block text-xs text-[#DDA6AE] mb-1.5"
               >
-                Message
+                Set Password for Receiver
               </label>
-              <textarea
-                id="creator-card-message"
-                rows={4}
-                value={activeNote.message}
-                onChange={(e) => handleNoteChange('message', e.target.value)}
-                className="w-full p-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8] leading-relaxed"
-              />
-            </div>
-
-            {activeNote.type === 'image' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label
-                    htmlFor="creator-art-plate"
-                    className="block text-xs text-[#DDA6AE] mb-1"
-                  >
-                    Artwork Style
-                  </label>
-                  <select
-                    id="creator-art-plate"
-                    value={activeNote.artPlate || 'perspective_window'}
-                    onChange={(e) =>
-                      handleNoteChange('artPlate', e.target.value)
-                    }
-                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-xs text-[#F6F0E8]"
-                  >
-                    {ART_PLATE_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="creator-photo-upload"
-                    className="block text-xs text-[#DDA6AE] mb-1"
-                  >
-                    Or Upload Photo
-                  </label>
-                  <label
-                    htmlFor="creator-photo-upload"
-                    className="min-h-[42px] px-3 rounded-xl bg-[#1A0C12] border border-dashed border-[#C49A59]/50 text-xs text-[#EBCBC7] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#4A1728]/30"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#C49A59]" />
-                    <span>Upload Photo</span>
-                    <input
-                      id="creator-photo-upload"
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePhotoFileUpload}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
+              <div className="relative">
+                <input
+                  id="creator-receiver-password"
+                  type={showPasswordText ? 'text' : 'password'}
+                  value={plainPasswordInput}
+                  onChange={(e) => setPlainPasswordInput(e.target.value)}
+                  placeholder="Enter a password"
+                  className="w-full min-h-[44px] h-[44px] pl-3.5 pr-12 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordText((prev) => !prev)}
+                  className="min-h-[44px] min-w-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#DDA6AE]/75 hover:text-[#F6F0E8] cursor-pointer"
+                  aria-label={
+                    showPasswordText ? 'Hide password' : 'Show password'
+                  }
+                >
+                  {showPasswordText ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
               </div>
-            )}
+            </div>
           </div>
 
-          {/* Live Card Preview */}
-          <div className="paper-surface rounded-[20px] p-5 stationery-shadow border border-[#C49A59]/45">
-            {activeNote.type === 'image' && (
-              <div className="p-2 rounded-[12px] bg-[#EBCBC7]/40 border border-[#C49A59]/30 mb-3">
-                <EditorialArtPlate
-                  plate={activeNote.artPlate}
-                  customImageUrl={activeNote.customImageUrl}
-                  alt={activeNote.heading}
-                  className="w-full aspect-[4/2.6] rounded-[8px]"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="theme-dropdown"
+                className="block text-xs text-[#DDA6AE] mb-1.5"
+              >
+                Select Theme
+              </label>
+              <div className="relative">
+                <select
+                  id="theme-dropdown"
+                  value={gift.themeId}
+                  onChange={(e) =>
+                    onUpdateGift({
+                      ...gift,
+                      themeId: e.target.value as GiftThemeId,
+                    })
+                  }
+                  className="w-full h-[44px] min-h-[44px] py-2.5 pl-3.5 pr-9 leading-normal appearance-none truncate rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8] cursor-pointer"
+                  style={{
+                    WebkitAppearance: 'none',
+                    MozAppearance: 'none',
+                    appearance: 'none',
+                  }}
+                >
+                  {(Object.keys(GIFT_THEMES) as GiftThemeId[]).map((tKey) => {
+                    const t = GIFT_THEMES[tKey];
+                    return (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    );
+                  })}
+                </select>
+                <SelectChevron />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="music-dropdown"
+                className="block text-xs text-[#DDA6AE] mb-1.5"
+              >
+                Music While Opening the Gift
+              </label>
+              <div className="relative">
+                <select
+                  id="music-dropdown"
+                  value={gift.preferredYoutubeId || 'jdqcB_lKS1A'}
+                  onChange={(e) => {
+                    const found = MUSIC_TRACK_OPTIONS.find(
+                      (m) => m.youtubeId === e.target.value
+                    );
+                    onUpdateGift({
+                      ...gift,
+                      preferredYoutubeId: e.target.value,
+                      preferredMusicTitle: found
+                        ? `${found.title} by ${found.artist}`
+                        : 'Selected Song',
+                    });
+                  }}
+                  className="w-full h-[44px] min-h-[44px] py-2.5 pl-3.5 pr-9 leading-normal appearance-none truncate rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8] cursor-pointer"
+                  style={{
+                    WebkitAppearance: 'none',
+                    MozAppearance: 'none',
+                    appearance: 'none',
+                  }}
+                >
+                  {MUSIC_TRACK_OPTIONS.map((track) => (
+                    <option key={track.id} value={track.youtubeId}>
+                      {track.title} by {track.artist}
+                    </option>
+                  ))}
+                </select>
+                <SelectChevron />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2: CARDS */}
+        <section className="py-8 space-y-5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="block font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
+                Step 02
+              </span>
+              <h2 className="mt-1 font-editorial text-2xl text-[#F6F0E8]">
+                Cards ({gift.notes.length})
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <label
+                htmlFor="creator-card-count"
+                className="text-xs text-[#DDA6AE]"
+              >
+                How many cards:
+              </label>
+              <input
+                id="creator-card-count"
+                type="number"
+                min={1}
+                max={30}
+                value={gift.notes.length}
+                onChange={(e) =>
+                  handleSetCardCount(parseInt(e.target.value, 10) || 1)
+                }
+                className="w-20 min-h-[44px] h-[44px] text-center font-sans text-xs font-medium tabular-nums rounded-[4px] bg-[#200D16] border border-[#C49A59]/40 text-[#F6F0E8]"
+              />
+            </div>
+          </div>
+
+          {/* Horizontal Scrollable Card Strip */}
+          <div className="w-full min-w-0 overflow-x-auto pb-2">
+            <div className="flex items-center gap-2 min-h-[44px]">
+              {gift.notes.map((n, idx) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => setSelectedNoteIdx(idx)}
+                  className={`min-h-[44px] min-w-[44px] px-3.5 rounded-[4px] font-sans text-[11px] font-medium tracking-[0.18em] uppercase tabular-nums transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    idx === selectedNoteIdx
+                      ? 'bg-[#C49A59] text-[#200D16] font-semibold'
+                      : 'bg-[#200D16] text-[#EBCBC7] border border-[#C49A59]/25 hover:bg-[#4A1728]/50'
+                  }`}
+                >
+                  Card {n.index}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Selected Card Editor and Accurate Live Stationery Preview */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1 items-start">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
+                  Editing Card {activeNote.index} of {gift.notes.length}
+                </span>
+                <div className="flex items-center gap-1 bg-[#200D16] p-1 rounded-[4px] border border-[#C49A59]/25">
+                  <button
+                    type="button"
+                    onClick={() => handleNoteChange('type', 'image')}
+                    className={`min-h-[44px] min-w-[44px] px-3.5 rounded-[4px] text-xs font-medium cursor-pointer transition-colors ${
+                      activeNote.type === 'image'
+                        ? 'bg-[#C49A59] text-[#200D16] font-semibold'
+                        : 'text-[#EBCBC7] hover:text-[#F6F0E8]'
+                    }`}
+                  >
+                    With Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNoteChange('type', 'text')}
+                    className={`min-h-[44px] min-w-[44px] px-3.5 rounded-[4px] text-xs font-medium cursor-pointer transition-colors ${
+                      activeNote.type === 'text'
+                        ? 'bg-[#C49A59] text-[#200D16] font-semibold'
+                        : 'text-[#EBCBC7] hover:text-[#F6F0E8]'
+                    }`}
+                  >
+                    Text Only
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="creator-card-heading"
+                  className="block text-xs text-[#DDA6AE] mb-1.5"
+                >
+                  Heading
+                </label>
+                <input
+                  id="creator-card-heading"
+                  type="text"
+                  value={activeNote.heading}
+                  onChange={(e) => handleNoteChange('heading', e.target.value)}
+                  className="w-full min-h-[44px] h-[44px] px-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8]"
                 />
               </div>
-            )}
-            <h3 className="font-editorial text-2xl font-semibold text-[#4A1728]">
-              {activeNote.heading}
-            </h3>
-            <div className="my-2 h-[1px] w-12 bg-[#C49A59]/50" />
-            <p className="text-sm text-[#2B2022] whitespace-pre-line leading-relaxed">
-              {activeNote.message}
-            </p>
-          </div>
-        </div>
-      </div>
 
-      {/* STEP 3: FADING QUOTES BEHIND CARDS */}
-      <div className="rounded-2xl bg-[#28141D]/90 border border-[#C49A59]/30 p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-editorial text-2xl text-[#F6F0E8]">
-            3. Fading Quotes Behind Cards (Optional)
-          </h2>
-          <label
-            htmlFor="creator-show-quotes"
-            className="inline-flex items-center gap-2 text-xs text-[#DDA6AE] cursor-pointer"
-          >
-            <input
-              id="creator-show-quotes"
-              type="checkbox"
-              checked={gift.showBackgroundQuotes}
-              onChange={(e) =>
-                onUpdateGift({
-                  ...gift,
-                  showBackgroundQuotes: e.target.checked,
-                })
-              }
-              className="accent-[#C49A59] w-4 h-4"
-            />
-            <span>Show Quotes</span>
-          </label>
-        </div>
+              <div>
+                <label
+                  htmlFor="creator-card-message"
+                  className="block text-xs text-[#DDA6AE] mb-1.5"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="creator-card-message"
+                  rows={4}
+                  value={activeNote.message}
+                  onChange={(e) => handleNoteChange('message', e.target.value)}
+                  className="w-full p-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8] leading-relaxed"
+                />
+              </div>
 
-        <form onSubmit={handleAddReceiverQuote} className="flex gap-2">
-          <label htmlFor="creator-new-quote" className="sr-only">
-            Receiver Quote
-          </label>
-          <input
-            id="creator-new-quote"
-            type="text"
-            value={newQuoteText}
-            onChange={(e) => setNewQuoteText(e.target.value)}
-            placeholder="Write a quote said by the receiver..."
-            className="flex-1 min-h-[42px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
-          />
-          <button
-            type="submit"
-            className="min-h-[42px] px-4 rounded-xl bg-[#C49A59] text-[#28141D] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Quote</span>
-          </button>
-        </form>
+              {activeNote.type === 'image' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label
+                      htmlFor="creator-art-plate"
+                      className="block text-xs text-[#DDA6AE] mb-1.5"
+                    >
+                      Artwork Style
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="creator-art-plate"
+                        value={activeNote.artPlate || 'perspective_window'}
+                        onChange={(e) =>
+                          handleNoteChange('artPlate', e.target.value)
+                        }
+                        className="w-full h-[44px] min-h-[44px] py-2.5 pl-3.5 pr-9 leading-normal appearance-none truncate rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-xs font-sans text-[#F6F0E8] cursor-pointer"
+                        style={{
+                          WebkitAppearance: 'none',
+                          MozAppearance: 'none',
+                          appearance: 'none',
+                        }}
+                      >
+                        {ART_PLATE_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </div>
+                  </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {(gift.receiverQuotes || []).map((q, qIdx) => (
-            <div
-              key={qIdx}
-              className="p-2.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/25 flex items-center justify-between gap-2"
-            >
-              <p className="font-editorial italic text-sm text-[#F6F0E8] truncate">
-                {q}
-              </p>
-              <button
-                type="button"
-                onClick={() => handleDeleteQuote(qIdx)}
-                aria-label="Remove quote"
-                className="p-1 text-[#DDA6AE]/60 hover:text-white cursor-pointer shrink-0"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+                  <div>
+                    <span className="block text-xs text-[#DDA6AE] mb-1.5">
+                      Or Upload Photo
+                    </span>
+                    <label
+                      htmlFor="creator-photo-upload"
+                      className="min-h-[44px] h-[44px] px-3.5 rounded-[4px] bg-[#200D16] border border-dashed border-[#C49A59]/50 text-xs text-[#EBCBC7] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#4A1728]/30 transition-colors"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-[#C49A59]" />
+                      <span>Upload Photo</span>
+                      <input
+                        id="creator-photo-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoFileUpload}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* STEP 4: FINAL LETTER */}
-      <div className="rounded-2xl bg-[#28141D]/90 border border-[#C49A59]/30 p-6 space-y-4">
-        <h2 className="font-editorial text-2xl text-[#F6F0E8]">
-          4. Final Letter
-        </h2>
+            {/* Accurate Live Card Preview Matching NoteCardScreen Proportions */}
+            <div className={hasPreviewRibbon ? 'pb-12' : ''}>
+              <div
+                className={`paper-surface rounded-[4px] stationery-shadow border border-[#C49A59]/45 relative select-none flex flex-col justify-between min-h-[430px] sm:min-h-[450px] ${
+                  activeNote.type === 'image'
+                    ? 'p-4 sm:p-5 pb-9'
+                    : 'px-6 pt-7 pb-10'
+                }`}
+                style={{
+                  backgroundColor: theme.cardBg,
+                  color: theme.cardText,
+                }}
+              >
+                {activeNote.type === 'text' && (
+                  <div
+                    className="pointer-events-none absolute inset-3 rounded-[2px] border"
+                    style={{ borderColor: `${theme.headingColor}1F` }}
+                    aria-hidden="true"
+                  />
+                )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
+                {activeNote.type === 'image' ? (
+                  <div className="flex flex-col justify-between flex-1">
+                    <div>
+                      <div className="p-1.5 bg-[#FAF5EE] border border-[#C49A59]/22 rounded-[2px]">
+                        <EditorialArtPlate
+                          plate={activeNote.artPlate}
+                          customImageUrl={activeNote.customImageUrl}
+                          alt={activeNote.heading}
+                          className="w-full aspect-[4/2.65] rounded-none"
+                        />
+                      </div>
+
+                      <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#74666A] font-editorial italic px-1">
+                        <span>
+                          {activeNote.imageCaption || 'Shared keepsake moment'}
+                        </span>
+                        {activeNote.memoryDate && (
+                          <span className="not-italic font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#74666A]">
+                            {activeNote.memoryDate}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="my-3 h-[1px] w-full bg-[#C49A59]/30" />
+                    </div>
+
+                    <div
+                      className={`px-1 flex-1 flex flex-col justify-center ${
+                        hasPreviewRibbon ? 'pr-14' : ''
+                      }`}
+                    >
+                      <h3
+                        className="font-editorial text-2xl font-semibold tracking-tight"
+                        style={{ color: theme.headingColor }}
+                      >
+                        {activeNote.heading}
+                      </h3>
+                      <p
+                        className="mt-2 font-editorial text-[17px] leading-[1.68] text-[#2B2022] whitespace-pre-line"
+                        style={{ color: theme.cardText }}
+                      >
+                        {activeNote.message}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative z-10 flex flex-col justify-between flex-1">
+                    <span className="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#74666A]">
+                      Note {String(activeNote.index).padStart(2, '0')}
+                    </span>
+
+                    <div className="my-5">
+                      <h3
+                        className="font-editorial text-3xl font-semibold tracking-tight"
+                        style={{ color: theme.headingColor }}
+                      >
+                        {activeNote.heading}
+                      </h3>
+                      <div
+                        className="mt-3 mb-4 h-[1px] w-14"
+                        style={{ backgroundColor: theme.accentGold }}
+                      />
+                      <p
+                        className="font-editorial text-[17px] leading-[1.68] text-[#2B2022] whitespace-pre-line"
+                        style={{ color: theme.cardText }}
+                      >
+                        {activeNote.message}
+                      </p>
+                    </div>
+
+                    <div
+                      className={`pt-3 border-t border-[#C49A59]/25 flex items-start justify-between gap-3 text-xs font-editorial italic text-[#74666A] ${
+                        hasPreviewRibbon ? 'pr-16' : ''
+                      }`}
+                    >
+                      <span className="shrink-0">Sentiments Keepsake</span>
+                      <span className="text-right leading-snug">
+                        “{activeNote.echoQuote}”
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {hasPreviewRibbon && (
+                  <CardCornerRibbon
+                    reducedMotion
+                    variant={activeNote.index === 1 ? 'start' : 'end'}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3: FADING QUOTES BEHIND CARDS */}
+        <section className="py-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="block font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
+                Step 03
+              </span>
+              <h2 className="mt-1 font-editorial text-2xl text-[#F6F0E8]">
+                Fading Quotes Behind Cards (Optional)
+              </h2>
+            </div>
+
             <label
-              htmlFor="creator-letter-salutation"
-              className="block text-xs text-[#DDA6AE] mb-1"
+              htmlFor="creator-show-quotes"
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#200D16] border border-[#C49A59]/25 inline-flex items-center gap-3 text-xs text-[#EBCBC7] cursor-pointer"
             >
-              Greeting Line
+              <span>Show Quotes</span>
+              <span className="relative inline-flex items-center shrink-0">
+                <input
+                  id="creator-show-quotes"
+                  type="checkbox"
+                  checked={gift.showBackgroundQuotes}
+                  onChange={(e) =>
+                    onUpdateGift({
+                      ...gift,
+                      showBackgroundQuotes: e.target.checked,
+                    })
+                  }
+                  className="sr-only peer"
+                />
+                <span className="w-9 h-5 rounded-full bg-[#28141D] border border-[#C49A59]/45 peer-checked:bg-[#C49A59] peer-focus-visible:outline-2 peer-focus-visible:outline-[#C49A59] transition-colors flex items-center px-0.5">
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full transition-transform ${
+                      gift.showBackgroundQuotes
+                        ? 'translate-x-4 bg-[#200D16]'
+                        : 'translate-x-0 bg-[#DDA6AE]'
+                    }`}
+                  />
+                </span>
+              </span>
             </label>
-            <input
-              id="creator-letter-salutation"
-              type="text"
-              value={gift.letter.salutation}
-              onChange={(e) =>
-                onUpdateGift({
-                  ...gift,
-                  letter: { ...gift.letter, salutation: e.target.value },
-                })
-              }
-              className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
-            />
           </div>
 
-          <div>
-            <label
-              htmlFor="creator-letter-sender"
-              className="block text-xs text-[#DDA6AE] mb-1"
-            >
-              Your Name (Signature)
-            </label>
-            <input
-              id="creator-letter-sender"
-              type="text"
-              value={gift.letter.senderName}
-              onChange={(e) =>
-                onUpdateGift({
-                  ...gift,
-                  letter: { ...gift.letter, senderName: e.target.value },
-                })
-              }
-              className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8]"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="creator-letter-message"
-            className="block text-xs text-[#DDA6AE] mb-1"
+          <form
+            onSubmit={handleAddReceiverQuote}
+            className="flex flex-col sm:flex-row gap-2.5"
           >
-            Letter Message
-          </label>
-          <textarea
-            id="creator-letter-message"
-            rows={6}
-            value={gift.letter.paragraphs.join('\n\n')}
-            onChange={(e) =>
-              onUpdateGift({
-                ...gift,
-                letter: {
-                  ...gift.letter,
-                  paragraphs: e.target.value.split('\n\n'),
-                },
-              })
-            }
-            className="w-full p-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8] leading-relaxed"
-          />
-        </div>
+            <label htmlFor="creator-new-quote" className="sr-only">
+              Receiver Quote
+            </label>
+            <input
+              id="creator-new-quote"
+              type="text"
+              value={newQuoteText}
+              onChange={(e) => setNewQuoteText(e.target.value)}
+              placeholder="Write a quote said by the receiver..."
+              className="flex-1 min-h-[44px] h-[44px] px-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8]"
+            />
+            <button
+              type="submit"
+              className="min-h-[44px] min-w-[44px] px-4 rounded-[4px] bg-[#C49A59] text-[#200D16] font-sans font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Quote</span>
+            </button>
+          </form>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {(gift.receiverQuotes || []).map((q, qIdx) => (
+              <div
+                key={qIdx}
+                className="min-h-[44px] pl-3.5 pr-1 py-1 rounded-[4px] bg-[#200D16] border border-[#C49A59]/25 flex items-center justify-between gap-2"
+              >
+                <p className="font-editorial italic text-sm text-[#F6F0E8] truncate">
+                  {q}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteQuote(qIdx)}
+                  aria-label="Remove quote"
+                  className="min-h-[44px] min-w-[44px] rounded-[4px] inline-flex items-center justify-center text-[#DDA6AE]/70 hover:text-[#F6F0E8] cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 4: FINAL LETTER */}
+        <section className="py-8 space-y-4">
+          <div>
+            <span className="block font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
+              Step 04
+            </span>
+            <h2 className="mt-1 font-editorial text-2xl text-[#F6F0E8]">
+              Final Letter
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="creator-letter-salutation"
+                className="block text-xs text-[#DDA6AE] mb-1.5"
+              >
+                Greeting Line
+              </label>
+              <input
+                id="creator-letter-salutation"
+                type="text"
+                value={gift.letter.salutation}
+                onChange={(e) =>
+                  onUpdateGift({
+                    ...gift,
+                    letter: { ...gift.letter, salutation: e.target.value },
+                  })
+                }
+                className="w-full min-h-[44px] h-[44px] px-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="creator-letter-sender"
+                className="block text-xs text-[#DDA6AE] mb-1.5"
+              >
+                Your Name (Signature)
+              </label>
+              <input
+                id="creator-letter-sender"
+                type="text"
+                value={gift.letter.senderName}
+                onChange={(e) =>
+                  onUpdateGift({
+                    ...gift,
+                    letter: { ...gift.letter, senderName: e.target.value },
+                  })
+                }
+                className="w-full min-h-[44px] h-[44px] px-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="creator-letter-message"
+              className="block text-xs text-[#DDA6AE] mb-1.5"
+            >
+              Letter Message
+            </label>
+            <textarea
+              id="creator-letter-message"
+              rows={6}
+              value={gift.letter.paragraphs.join('\n\n')}
+              onChange={(e) =>
+                onUpdateGift({
+                  ...gift,
+                  letter: {
+                    ...gift.letter,
+                    paragraphs: e.target.value.split('\n\n'),
+                  },
+                })
+              }
+              className="w-full p-3.5 rounded-[4px] bg-[#200D16] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8] leading-relaxed"
+            />
+          </div>
+        </section>
       </div>
     </div>
   );

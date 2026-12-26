@@ -4,18 +4,17 @@
   :root {
     --color-burgundy: #4A1728;
     --color-dark-wine: #28141D;
-    --color-deep-midnight: #1A0C12;
+    --color-deep-midnight: #200D16;
     --color-warm-ivory: #F6F0E8;
-    --color-ivory-elevated: #FAF6F0;
+    --color-ivory-elevated: #FAF5EE;
     --color-soft-rose: #DDA6AE;
     --color-dusty-blush: #EBCBC7;
     --color-muted-gold: #C49A59;
     --color-text-primary: #2B2022;
-    --color-text-secondary: #65565A;
+    --color-text-secondary: #74666A;
 
     --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   html, body {
@@ -33,6 +32,10 @@
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
   }
+
+  select::picker-icon {
+    display: none;
+  }
 }
 
 @utility font-editorial {
@@ -49,9 +52,17 @@
   color: #2B2022;
 }
 
+.paper-surface::selection,
+.paper-surface *::selection,
+.letter-stationery-selection::selection,
+.letter-stationery-selection *::selection {
+  background-color: #4A1728;
+  color: #F6F0E8;
+}
+
 .midnight-stage {
   background:
-    radial-gradient(circle at 50% 18%, rgba(74, 23, 40, 0.72) 0%, rgba(40, 20, 29, 0.94) 58%, #190B11 100%);
+    radial-gradient(circle at 50% 18%, rgba(74, 23, 40, 0.72) 0%, rgba(40, 20, 29, 0.94) 58%, #200D16 100%);
 }
 
 /* 3D Perspective & Stationery Utilities */
@@ -88,6 +99,51 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Box to Card First Entrance Choreography */
+@keyframes cardDeckEmergeFromBox {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translateY(96px) scale(0.84) rotateX(10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translateY(0) scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes cardHeaderDelayedFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes rmOpacityCrossfade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.card-deck-emerge {
+  animation: cardDeckEmergeFromBox 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 50% 85%;
+  will-change: transform, opacity;
+}
+
+.card-header-emerge {
+  animation: cardHeaderDelayedFade 500ms ease-out 250ms both;
+  will-change: opacity;
+}
+
+.rm-crossfade-emerge {
+  animation: rmOpacityCrossfade 250ms ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -96,5 +152,17 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .stage-exit-transition {
+    transition: opacity 250ms ease !important;
+    transform: none !important;
+  }
+
+  .card-deck-emerge,
+  .card-header-emerge,
+  .rm-crossfade-emerge {
+    animation: rmOpacityCrossfade 250ms ease both !important;
+    transform: none !important;
   }
 }

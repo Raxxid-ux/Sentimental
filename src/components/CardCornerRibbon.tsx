@@ -10,12 +10,12 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
   variant = 'start',
 }) => {
   // Unified SVG coordinate system:
-  // Punch-hole center is at (76, 24) inside the bottom-right corner of the card.
+  // Punch hole center is at (76, 24) inside the bottom right corner of the card.
   // Ribbon threads directly through the hole at (76, 24), knots over the bottom golden rim at (76, 33),
-  // and its two flowing satin tails pivot from exact transform-origin (76px, 33px).
+  // and its two flowing satin tails pivot from exact origin (76px, 33px).
   return (
     <div
-      className="pointer-events-none absolute -bottom-[64px] right-1 z-30 w-[108px] h-[126px] select-none preserve-3d"
+      className="pointer-events-none absolute -bottom-[62px] right-2.5 z-30 w-[108px] h-[126px] select-none preserve-3d"
       aria-hidden="true"
       style={{
         transform: 'translateZ(24px)',
@@ -159,7 +159,7 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
           </filter>
         </defs>
 
-        {/* LAYER 1: PUNCH-HOLE WITH GOLDEN RING AT (cx=76, cy=24) */}
+        {/* LAYER 1: PUNCH HOLE WITH GOLDEN RING AT (cx=76, cy=24) */}
         <g>
           {/* Subtle cast shadow of golden eyelet onto paper */}
           <circle
@@ -185,7 +185,7 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
             fill={`url(#goldInnerBevel_${variant})`}
           />
           {/* Deep dark punched hole cutout showing stage behind card */}
-          <circle cx="76" cy="24" r="7.2" fill="#16080E" />
+          <circle cx="76" cy="24" r="7.2" fill="#200D16" />
           {/* Inner top hole shadow */}
           <path
             d="M 69 24 A 7.2 7.2 0 0 1 83 24 A 7.2 5.6 0 0 0 69 24 Z"
@@ -269,9 +269,9 @@ export const CardCornerRibbon: React.FC<CardCornerRibbonProps> = ({
           />
         </g>
 
-        {/* LAYER 4: RIBBON LOOP THREADING OUT OF THE PUNCH-HOLE (76, 24) AND KNOTTED OVER THE BOTTOM GOLD RIM (76, 33) */}
+        {/* LAYER 4: RIBBON LOOP THREADING OUT OF THE PUNCH HOLE (76, 24) AND KNOTTED OVER THE BOTTOM GOLD RIM (76, 33) */}
         <g filter={`url(#ribbonDropShadow_${variant})`}>
-          {/* Ribbon strand emerging from inside the punch-hole (y=21) wrapping down over the gold ring (y=34) */}
+          {/* Ribbon strand emerging from inside the punch hole (y=21) wrapping down over the gold ring (y=34) */}
           <path
             d="M 70.5 22
                C 71.5 19.5, 80.5 19.5, 81.5 22

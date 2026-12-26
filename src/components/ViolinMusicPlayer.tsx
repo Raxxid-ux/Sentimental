@@ -66,7 +66,7 @@ export const ViolinMusicPlayer: React.FC<ViolinMusicPlayerProps> = ({
   };
 
   return (
-    <div className="fixed top-3 right-4 sm:top-auto sm:right-auto sm:bottom-3 sm:left-3 z-40">
+    <div className="fixed bottom-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto z-40">
       {/* Hidden YouTube Stream Engine */}
       <div
         className="w-px h-px overflow-hidden opacity-0 pointer-events-none fixed -left-96 -bottom-96"
@@ -83,13 +83,13 @@ export const ViolinMusicPlayer: React.FC<ViolinMusicPlayerProps> = ({
         />
       </div>
 
-      {/* Minimal, Single Play / Stop Button Only */}
+      {/* Minimal Single Play and Stop Control */}
       <button
         type="button"
         onClick={handleTogglePlayStop}
         aria-label={isPlaying ? 'Stop music' : 'Play music'}
         title={isPlaying ? `Stop (${musicTitle})` : `Play (${musicTitle})`}
-        className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#190B11]/85 hover:bg-[#28141D] backdrop-blur-md border border-[#C49A59]/35 text-[#F6F0E8] text-xs font-medium flex items-center gap-2 shadow-lg transition-all cursor-pointer"
+        className="min-h-[44px] min-w-[44px] px-3.5 rounded-[4px] bg-[#200D16]/92 hover:bg-[#28141D] backdrop-blur-md border border-[#C49A59]/30 text-[#F6F0E8] text-xs font-medium flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
       >
         {isPlaying ? (
           <>

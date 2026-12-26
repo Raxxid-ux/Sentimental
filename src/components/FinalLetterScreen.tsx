@@ -62,27 +62,27 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
   return (
     <section
       aria-label="Final Personal Letter"
-      className="relative z-10 flex flex-col justify-between mx-auto w-full max-w-[540px] min-h-[calc(100vh-4rem)] px-5 pt-6 pb-20 sm:py-8 sm:pb-14"
+      className="relative z-10 flex flex-col justify-between mx-auto w-full max-w-[620px] min-h-[calc(100vh-4rem)] px-4 sm:px-5 pt-6 pb-24 sm:py-8 sm:pb-16"
     >
       {/* Top Navigation */}
-      <header className="flex items-center justify-between gap-2 sm:gap-4">
+      <header className="flex items-center justify-between gap-1 sm:gap-4">
         <button
           type="button"
           onClick={() => {
             soundEngine.playCardTurn('prev');
             onBackToLastNote();
           }}
-          className="min-h-[44px] px-2 sm:px-3 rounded-xl flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] min-w-[44px] px-1.5 sm:px-3 rounded-[4px] flex items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-medium text-[#F6F0E8]/90 hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <ArrowLeft
-            className="w-4 h-4"
+            className="w-3.5 h-3.5 sm:w-4 sm:h-4"
             style={{ color: theme.accentSoft }}
           />
           <span>Back to Cards</span>
         </button>
 
         <span
-          className="font-mono text-xs tracking-widest uppercase whitespace-nowrap"
+          className="font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap"
           style={{ color: theme.accentGold }}
         >
           Personal Letter
@@ -94,15 +94,15 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
             soundEngine.playCardTurn('prev');
             onRestartGift();
           }}
-          className="min-h-[44px] px-2 sm:px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium text-[#DDA6AE] hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] min-w-[44px] px-1.5 sm:px-3 rounded-[4px] flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium text-[#DDA6AE] hover:text-[#F6F0E8] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Start Over</span>
         </button>
       </header>
 
-      {/* Main Content: Wax-Sealed Cover OR Unfolded Letter */}
-      <div className="my-6 perspective-stage">
+      {/* Main Content: Wax Sealed Cover or Unfolded Letter */}
+      <div className="my-6 perspective-stage letter-stationery-selection selection:bg-[#4A1728] selection:text-[#F6F0E8]">
         {!isUnfolded ? (
           <div
             onClick={handleUnfold}
@@ -114,14 +114,14 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                 handleUnfold();
               }
             }}
-            className="paper-surface rounded-[22px] p-8 sm:p-10 stationery-shadow border border-[#C49A59]/55 text-center cursor-pointer group transition-transform duration-500 hover:scale-[1.01]"
+            className="paper-surface letter-stationery-selection selection:bg-[#4A1728] selection:text-[#F6F0E8] rounded-[4px] p-7 sm:p-10 stationery-shadow border border-[#C49A59]/55 text-center cursor-pointer group transition-transform duration-500 hover:scale-[1.005]"
             style={{ backgroundColor: theme.cardBg, color: theme.cardText }}
           >
             <div
-              className="border rounded-[14px] px-6 py-10 flex flex-col items-center"
+              className="border rounded-[2px] px-6 py-10 flex flex-col items-center"
               style={{ borderColor: `${theme.headingColor}22` }}
             >
-              <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-[#65565A]">
+              <span className="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#74666A]">
                 {gift.letter.writtenDate}
               </span>
 
@@ -132,15 +132,15 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                 A Letter for {gift.recipientName}
               </h1>
 
-              <p className="mt-2 font-editorial italic text-base text-[#65565A] max-w-xs">
+              <p className="mt-2 font-editorial italic text-base text-[#74666A] max-w-xs">
                 {gift.letter.subtitle}
               </p>
 
-              {/* Folded stationery crease + Gold Wax Seal */}
-              <div className="my-8 w-full relative flex items-center justify-center">
-                <div className="w-full h-[1px] bg-[#C49A59]/45" />
+              {/* Folded stationery crease and 64x64px Gold Wax Seal */}
+              <div className="my-8 w-full relative flex items-center justify-center gap-3">
+                <div className="flex-1 h-[1px] bg-[#C49A59]/35" />
                 <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110 shrink-0"
+                  className="w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105 shrink-0"
                   style={{
                     background:
                       'radial-gradient(circle at 35% 30%, #E5C185 0%, #C49A59 55%, #8C6630 100%)',
@@ -152,11 +152,11 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                     </span>
                   </div>
                 </div>
-                <div className="w-full h-[1px] bg-[#C49A59]/45" />
+                <div className="flex-1 h-[1px] bg-[#C49A59]/35" />
               </div>
 
               <span
-                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-xl text-[#F6F0E8] text-sm font-medium shadow-md transition-colors"
+                className="inline-flex items-center justify-center min-h-[48px] px-6 py-2.5 rounded-[4px] text-[#F6F0E8] font-sans text-sm font-medium shadow-md transition-colors"
                 style={{ backgroundColor: theme.headingColor }}
               >
                 <span>Open Letter</span>
@@ -165,27 +165,27 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
           </div>
         ) : (
           <article
-            className="paper-surface rounded-[22px] p-6 sm:p-10 stationery-shadow border border-[#C49A59]/50 relative overflow-hidden"
+            className="paper-surface letter-stationery-selection selection:bg-[#4A1728] selection:text-[#F6F0E8] rounded-[4px] px-7 py-8 sm:px-12 sm:py-12 stationery-shadow border border-[#C49A59]/50 relative overflow-hidden"
             style={{
               backgroundColor: theme.cardBg,
               color: theme.cardText,
               animation: reducedMotion
                 ? 'none'
-                : 'fadeIn 480ms cubic-bezier(0.16, 1, 0.3, 1)',
+                : 'rmOpacityCrossfade 420ms cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
             <div
-              className="pointer-events-none absolute inset-3 rounded-[14px] border"
+              className="pointer-events-none absolute inset-3 rounded-[2px] border"
               style={{ borderColor: `${theme.headingColor}1F` }}
               aria-hidden="true"
             />
 
             <div className="relative z-10">
-              <div className="flex items-center justify-between text-xs text-[#65565A] border-b border-[#C49A59]/30 pb-4">
-                <span className="font-mono text-[11px] tracking-[0.16em] uppercase">
+              <div className="flex items-center justify-between text-xs text-[#74666A] border-b border-[#C49A59]/30 pb-4">
+                <span className="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#74666A]">
                   {gift.letter.writtenDate}
                 </span>
-                <span className="font-editorial italic text-sm">
+                <span className="font-editorial italic text-sm text-[#74666A]">
                   Personal Letter
                 </span>
               </div>
@@ -198,7 +198,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
               </h1>
 
               <div
-                className="mt-5 space-y-4 text-[16px] sm:text-[17px] leading-[1.8]"
+                className="mt-6 space-y-5 font-editorial text-[18px] sm:text-[20px] leading-[1.72] text-[#2B2022]"
                 style={{ color: theme.cardText }}
               >
                 {gift.letter.paragraphs.map((para, idx) => (
@@ -206,7 +206,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                     key={idx}
                     className={
                       idx === 0
-                        ? 'first-letter:font-editorial first-letter:text-4xl first-letter:font-semibold first-letter:float-left first-letter:mr-2 first-letter:mt-0.5 first-letter:leading-[0.88]'
+                        ? 'first-letter:float-left first-letter:font-editorial first-letter:text-[3.25rem] first-letter:leading-[0.82] first-letter:pr-2.5 first-letter:mr-0 first-letter:mt-1 first-letter:text-[#4A1728]'
                         : ''
                     }
                   >
@@ -217,7 +217,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
 
               <div className="mt-8 pt-5 border-t border-[#C49A59]/30 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <p className="font-editorial italic text-lg text-[#65565A]">
+                  <p className="font-editorial italic text-lg text-[#74666A]">
                     {gift.letter.signOff}
                   </p>
                   <p
@@ -234,16 +234,12 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                     soundEngine.playCardTurn('next');
                     setKeptInHeart((prev) => !prev);
                   }}
-                  className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap shrink-0 ${
-                    keptInHeart
-                      ? 'bg-[#4A1728] text-[#F6F0E8] border-[#4A1728]'
-                      : 'bg-[#FAF6F0] text-[#4A1728] border-[#C49A59]/50 hover:bg-[#EBCBC7]/40'
-                  }`}
+                  className="min-h-[44px] min-w-[44px] px-1 border-0 bg-transparent text-[#4A1728] font-sans text-xs font-medium underline underline-offset-4 decoration-[#C49A59]/60 hover:decoration-[#4A1728] inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap shrink-0"
                 >
                   <Heart
-                    className={`w-4 h-4 ${
+                    className={`w-3.5 h-3.5 ${
                       keptInHeart
-                        ? 'fill-[#DDA6AE] text-[#DDA6AE]'
+                        ? 'fill-[#4A1728] text-[#4A1728]'
                         : 'text-[#4A1728]'
                     }`}
                   />
@@ -254,7 +250,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
               </div>
 
               {gift.letter.postscript && (
-                <p className="mt-5 p-3.5 rounded-xl bg-[#EBCBC7]/35 text-xs sm:text-sm font-editorial italic text-[#2B2022] leading-relaxed">
+                <p className="mt-6 pt-4 border-t border-[#C49A59]/20 font-editorial italic text-[15px] leading-relaxed text-[#74666A]">
                   {gift.letter.postscript}
                 </p>
               )}
@@ -264,10 +260,10 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
 
         {/* Quiet Reply Note Card */}
         {isUnfolded && (
-          <div className="mt-5 p-5 rounded-[18px] bg-black/45 border border-[#C49A59]/35">
+          <div className="mt-6 p-5 sm:p-6 rounded-[4px] bg-[#200D16]/90 border border-[#C49A59]/30">
             {replySent ? (
               <div className="flex items-center gap-3 text-sm text-[#F6F0E8]">
-                <div className="w-9 h-9 rounded-full bg-[#C49A59]/20 border border-[#C49A59] flex items-center justify-center text-[#C49A59] shrink-0">
+                <div className="w-9 h-9 rounded-[4px] bg-[#C49A59]/20 border border-[#C49A59] flex items-center justify-center text-[#C49A59] shrink-0">
                   <Check className="w-4 h-4" />
                 </div>
                 <div>
@@ -294,11 +290,11 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Write a few warm words..."
-                    className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#1A0C12] border border-[#C49A59]/35 text-sm text-[#F6F0E8] placeholder:text-[#DDA6AE]/45"
+                    className="flex-1 min-h-[44px] px-3.5 rounded-[4px] bg-[#28141D] border border-[#C49A59]/35 text-sm font-sans text-[#F6F0E8] placeholder:text-[#DDA6AE]/45"
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] px-4 rounded-xl bg-[#C49A59] text-[#28141D] font-semibold text-xs inline-flex items-center justify-center gap-2 hover:bg-[#d3aa68] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="min-h-[44px] min-w-[44px] px-4 rounded-[4px] bg-[#C49A59] text-[#200D16] font-sans font-semibold text-xs inline-flex items-center justify-center gap-2 hover:bg-[#d3aa68] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Send Note</span>
@@ -310,7 +306,7 @@ export const FinalLetterScreen: React.FC<FinalLetterScreenProps> = ({
         )}
       </div>
 
-      <div className="text-center text-xs text-[#DDA6AE]/60">
+      <div className="text-center font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#DDA6AE]/60">
         Sentiments
       </div>
     </section>

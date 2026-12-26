@@ -1,12 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  Feather,
-  MailOpen,
-  Settings,
-  X,
-  Lock,
-  ArrowRight,
-} from 'lucide-react';
+import { Settings, X, Lock, ArrowRight } from 'lucide-react';
 import { GiftPackage } from '../data/sentimentsData';
 import {
   logAppEvent,
@@ -45,7 +38,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [authError, setAuthError] = useState('');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
 
-  // Covert 2-tap 💖 & encrypted password check
+  // Covert double tap heart and encrypted password check
   const heartTapCountRef = useRef(0);
   const [showSecretGate, setShowSecretGate] = useState(false);
   const [secretInput, setSecretInput] = useState('');
@@ -53,7 +46,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const handleHeartEmojiTap = () => {
     heartTapCountRef.current += 1;
-    // First tap does nothing at all
     if (heartTapCountRef.current >= 2) {
       heartTapCountRef.current = 0;
       setShowSecretGate(true);
@@ -113,7 +105,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       return;
     }
 
-    if (!verifySecret(cleanPass, matchedGift.passcodeHash, matchedGift.passcode)) {
+    if (
+      !verifySecret(cleanPass, matchedGift.passcodeHash, matchedGift.passcode)
+    ) {
       logAppEvent(
         'AUTH_ACCESS',
         'Receiver',
@@ -138,7 +132,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   return (
     <section
       aria-label="Sentiments Home"
-      className="relative z-10 flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 py-10 max-w-4xl mx-auto w-full"
+      className="relative z-10 flex flex-col justify-center items-center min-h-screen px-4 sm:px-6 py-7 sm:py-10 max-w-4xl mx-auto w-full"
     >
       {/* Top Identity Header */}
       <div className="text-center max-w-xl mx-auto">
@@ -151,9 +145,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         <h1
-          className="mt-4 font-editorial font-semibold text-[#F6F0E8] tracking-tight"
+          className="mt-3.5 sm:mt-4 font-editorial font-semibold text-[#F6F0E8] tracking-tight"
           style={{
-            fontSize: 'clamp(2.4rem, 5vw, 3.5rem)',
+            fontSize: 'clamp(2.25rem, 5vw, 3.5rem)',
             lineHeight: 1.08,
             textWrap: 'balance',
           }}
@@ -161,28 +155,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           Where Unspoken Words Become a Lasting Gift
         </h1>
 
-        <p className="mt-3 text-sm sm:text-base text-[#EBCBC7]/85 leading-relaxed">
-          Create a personal collection of memory cards and a letter for someone you care about, or open a gift waiting for you.
+        <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-[#EBCBC7]/85 leading-relaxed">
+          Create a personal collection of memory cards and a letter for someone
+          you care about, or open a gift waiting for you.
         </p>
       </div>
 
-      {/* Main Two Options: Sender vs Receiver */}
-      <div className="mt-9 w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        {/* SENDER CARD */}
-        <div className="rounded-[22px] bg-[#28141D]/90 border border-[#C49A59]/40 p-6 sm:p-8 shadow-2xl flex flex-col justify-between relative overflow-hidden group hover:border-[#C49A59]/75 transition-all">
+      {/* Main Two Portals: Receiver First on Mobile, Sender First on Desktop */}
+      <div className="mt-6 sm:mt-9 w-full grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+        {/* SENDER PORTAL */}
+        <div className="order-2 md:order-1 rounded-[4px] bg-[#28141D]/92 border border-[#C49A59]/35 p-5 sm:p-8 shadow-2xl flex flex-col justify-between relative overflow-hidden group hover:border-[#C49A59]/65 transition-all">
           <div>
-            <div className="w-12 h-12 rounded-2xl bg-[#4A1728] border border-[#C49A59]/45 flex items-center justify-center text-[#C49A59] shadow-md">
-              <Feather className="w-5 h-5" />
-            </div>
-
-            <span className="mt-5 block font-mono text-[11px] uppercase tracking-[0.2em] text-[#C49A59]">
+            <span className="block font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
               For the Sender
             </span>
-            <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#F6F0E8]">
+            <h2 className="mt-2 font-editorial text-3xl font-semibold text-[#F6F0E8]">
               Create a Gift
             </h2>
             <p className="mt-2.5 text-sm text-[#EBCBC7]/85 leading-relaxed">
-              Prepare personal cards, select a theme and music, add memorable quotes, and write a final letter for someone special.
+              Prepare personal cards, select a theme and music, add memorable
+              quotes, and write a final letter for someone special.
             </p>
           </div>
 
@@ -198,32 +190,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               );
               onEnterSenderStudio();
             }}
-            className="mt-7 w-full min-h-[50px] py-3 px-5 rounded-xl paper-surface text-[#4A1728] font-semibold text-sm border border-[#C49A59]/60 shadow-lg hover:bg-[#FAF6F0] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+            className="mt-6 sm:mt-7 w-full min-h-[48px] sm:min-h-[50px] py-3 px-5 rounded-[4px] border border-[#C49A59]/55 bg-transparent text-[#F6F0E8] hover:bg-[#4A1728]/40 font-sans font-medium text-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Create or Customize a Gift</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 text-[#C49A59]" />
           </button>
         </div>
 
-        {/* RECEIVER CARD */}
-        <div className="paper-surface rounded-[22px] p-6 sm:p-8 stationery-shadow border border-[#C49A59]/55 flex flex-col justify-between relative overflow-hidden">
+        {/* RECEIVER PORTAL */}
+        <div className="order-1 md:order-2 paper-surface rounded-[4px] p-5 sm:p-8 stationery-shadow border border-[#C49A59]/55 flex flex-col justify-between relative overflow-hidden">
           <div>
-            <div className="w-12 h-12 rounded-2xl bg-[#4A1728] border border-[#C49A59]/50 flex items-center justify-center text-[#F6F0E8] shadow-md">
-              <MailOpen className="w-5 h-5 text-[#C49A59]" />
-            </div>
-
-            <span className="mt-5 block font-mono text-[11px] uppercase tracking-[0.2em] text-[#65565A]">
+            <span className="block font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#74666A]">
               For the Receiver
             </span>
-            <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#4A1728]">
+            <h2 className="mt-2 font-editorial text-3xl font-semibold text-[#4A1728]">
               Open Your Gift
             </h2>
             <p className="mt-2 text-sm text-[#2B2022] leading-relaxed">
-              Enter your name and password to open the cards and personal letter written for you.
+              Enter your name and password to open the cards and personal letter
+              written for you.
             </p>
 
             {/* Receiver Login Form */}
-            <form onSubmit={handleReceiverSubmit} className="mt-5 space-y-3.5">
+            <form onSubmit={handleReceiverSubmit} className="mt-4 sm:mt-5 space-y-3.5">
               <div>
                 <label
                   htmlFor="receiver-page-name"
@@ -240,7 +229,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     setAuthError('');
                   }}
                   placeholder="Enter your name"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF6F0] border border-[#4A1728]/25 text-sm text-[#2B2022] placeholder:text-[#65565A]/60"
+                  className="w-full min-h-[44px] px-3.5 rounded-[4px] bg-[#FAF5EE] border border-[#4A1728]/20 text-sm font-sans text-[#2B2022] placeholder:text-[#74666A]/65"
                 />
               </div>
 
@@ -261,9 +250,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       setAuthError('');
                     }}
                     placeholder="Enter password"
-                    className="w-full min-h-[44px] pl-3.5 pr-9 rounded-xl bg-[#FAF6F0] border border-[#4A1728]/25 text-sm font-mono text-[#2B2022] placeholder:text-[#65565A]/60"
+                    className="w-full min-h-[44px] pl-3.5 pr-9 rounded-[4px] bg-[#FAF5EE] border border-[#4A1728]/20 text-sm font-sans text-[#2B2022] placeholder:text-[#74666A]/65"
                   />
-                  <Lock className="w-4 h-4 text-[#65565A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-[#74666A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
@@ -275,7 +264,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               <button
                 type="submit"
-                className="w-full min-h-[50px] py-3 px-5 rounded-xl bg-[#4A1728] text-[#F6F0E8] font-semibold text-sm border border-[#C49A59]/50 shadow-md hover:bg-[#38101E] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                className="w-full min-h-[48px] sm:min-h-[50px] py-3 px-5 rounded-[4px] bg-[#4A1728] text-[#F6F0E8] font-sans font-semibold text-sm border border-[#C49A59]/50 shadow-md hover:bg-[#38101E] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Open Gift</span>
               </button>
@@ -284,7 +273,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* SMALL, UNIMPORTANT SETTINGS ICON (44x44px hit target; top right on mobile, bottom right on desktop) */}
+      {/* Subtle Corner Settings Button with 44x44px Hit Target */}
       <div className="fixed top-2 right-2 sm:top-auto sm:bottom-2 sm:right-2 z-40">
         <button
           type="button"
@@ -294,70 +283,106 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             setShowSettingsModal(true);
           }}
           aria-label="Settings"
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center group cursor-pointer"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[4px] flex items-center justify-center group cursor-pointer"
         >
-          <span className="w-8 h-8 rounded-full bg-[#190B11]/70 group-hover:bg-[#28141D] border border-[#C49A59]/30 text-[#DDA6AE]/70 group-hover:text-[#F6F0E8] flex items-center justify-center transition-all">
+          <span className="w-8 h-8 rounded-[4px] bg-[#200D16]/85 group-hover:bg-[#28141D] border border-[#C49A59]/30 text-[#DDA6AE]/75 group-hover:text-[#F6F0E8] flex items-center justify-center transition-all">
             <Settings className="w-3.5 h-3.5" />
           </span>
         </button>
       </div>
 
-      {/* COMPACT SETTINGS & ABOUT MODAL */}
+      {/* Compact Settings and About Modal */}
       {showSettingsModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#200D16]/80 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowSettingsModal(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#221018] border border-[#C49A59]/40 p-6 text-[#F6F0E8] shadow-2xl relative"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings"
+            className="w-full max-w-md rounded-[4px] bg-[#28141D] border border-[#C49A59]/40 p-6 text-[#F6F0E8] shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#C49A59]/20">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#C49A59]">
+              <span className="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
                 Settings
               </span>
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
                 aria-label="Close"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#DDA6AE] hover:text-white cursor-pointer"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] -mr-2 -my-2 rounded-[4px] flex items-center justify-center text-[#DDA6AE] hover:text-[#F6F0E8] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Little Options */}
+            {/* Settings Switch Rows */}
             <div className="mt-4 space-y-2.5 text-xs">
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#160A0F] border border-[#C49A59]/15 cursor-pointer">
+              <label className="min-h-[44px] px-3.5 py-2 rounded-[4px] bg-[#200D16] border border-[#C49A59]/20 flex items-center justify-between gap-3 cursor-pointer">
                 <span className="text-[#EBCBC7]">Snowfall in Background</span>
-                <input
-                  type="checkbox"
-                  checked={snowfallEnabled}
-                  onChange={onToggleSnowfall}
-                  className="accent-[#C49A59] w-4 h-4"
-                />
+                <span className="relative inline-flex items-center shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={snowfallEnabled}
+                    onChange={onToggleSnowfall}
+                    className="sr-only peer"
+                  />
+                  <span className="w-9 h-5 rounded-full bg-[#28141D] border border-[#C49A59]/45 peer-checked:bg-[#C49A59] peer-focus-visible:outline-2 peer-focus-visible:outline-[#C49A59] transition-colors flex items-center px-0.5">
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full transition-transform ${
+                        snowfallEnabled
+                          ? 'translate-x-4 bg-[#200D16]'
+                          : 'translate-x-0 bg-[#DDA6AE]'
+                      }`}
+                    />
+                  </span>
+                </span>
               </label>
 
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#160A0F] border border-[#C49A59]/15 cursor-pointer">
+              <label className="min-h-[44px] px-3.5 py-2 rounded-[4px] bg-[#200D16] border border-[#C49A59]/20 flex items-center justify-between gap-3 cursor-pointer">
                 <span className="text-[#EBCBC7]">
                   Fading Quotes Behind Cards
                 </span>
-                <input
-                  type="checkbox"
-                  checked={globalQuotesEnabled}
-                  onChange={onToggleGlobalQuotes}
-                  className="accent-[#C49A59] w-4 h-4"
-                />
+                <span className="relative inline-flex items-center shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={globalQuotesEnabled}
+                    onChange={onToggleGlobalQuotes}
+                    className="sr-only peer"
+                  />
+                  <span className="w-9 h-5 rounded-full bg-[#28141D] border border-[#C49A59]/45 peer-checked:bg-[#C49A59] peer-focus-visible:outline-2 peer-focus-visible:outline-[#C49A59] transition-colors flex items-center px-0.5">
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full transition-transform ${
+                        globalQuotesEnabled
+                          ? 'translate-x-4 bg-[#200D16]'
+                          : 'translate-x-0 bg-[#DDA6AE]'
+                      }`}
+                    />
+                  </span>
+                </span>
               </label>
 
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#160A0F] border border-[#C49A59]/15 cursor-pointer">
+              <label className="min-h-[44px] px-3.5 py-2 rounded-[4px] bg-[#200D16] border border-[#C49A59]/20 flex items-center justify-between gap-3 cursor-pointer">
                 <span className="text-[#EBCBC7]">Soft Motion</span>
-                <input
-                  type="checkbox"
-                  checked={reducedMotion}
-                  onChange={onToggleReducedMotion}
-                  className="accent-[#C49A59] w-4 h-4"
-                />
+                <span className="relative inline-flex items-center shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={reducedMotion}
+                    onChange={onToggleReducedMotion}
+                    className="sr-only peer"
+                  />
+                  <span className="w-9 h-5 rounded-full bg-[#28141D] border border-[#C49A59]/45 peer-checked:bg-[#C49A59] peer-focus-visible:outline-2 peer-focus-visible:outline-[#C49A59] transition-colors flex items-center px-0.5">
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full transition-transform ${
+                        reducedMotion
+                          ? 'translate-x-4 bg-[#200D16]'
+                          : 'translate-x-0 bg-[#DDA6AE]'
+                      }`}
+                    />
+                  </span>
+                </span>
               </label>
             </div>
 
@@ -381,7 +406,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {showSecretGate && (
                 <form
                   onSubmit={handleSecretGateSubmit}
-                  className="p-3 rounded-xl bg-[#12070C] border border-[#C49A59]/45 space-y-2"
+                  className="p-3 rounded-[4px] bg-[#200D16] border border-[#C49A59]/45 space-y-2"
                 >
                   <div className="flex items-center gap-2">
                     <input
@@ -393,32 +418,34 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       }}
                       placeholder="Passkey"
                       autoFocus
-                      className="flex-1 h-9 px-3 rounded-lg bg-[#1E0D14] border border-[#C49A59]/35 text-xs font-mono text-[#F6F0E8]"
+                      className="flex-1 min-h-[44px] px-3 rounded-[4px] bg-[#28141D] border border-[#C49A59]/35 text-xs font-sans text-[#F6F0E8]"
                     />
                     <button
                       type="submit"
-                      className="h-9 px-3.5 rounded-lg bg-[#C49A59] text-[#28141D] font-semibold text-xs cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] px-4 rounded-[4px] bg-[#C49A59] text-[#200D16] font-semibold text-xs cursor-pointer"
                     >
                       Enter
                     </button>
                   </div>
                   {secretError && (
-                    <p className="text-[11px] text-[#E57373]">
-                      Incorrect key.
-                    </p>
+                    <p className="text-[11px] text-[#E57373]">Incorrect key.</p>
                   )}
                 </form>
               )}
 
-              <div className="p-3.5 rounded-xl bg-[#160A0F]/90 border border-[#C49A59]/20 space-y-2">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#C49A59]">
+              <div className="p-3.5 rounded-[4px] bg-[#200D16]/90 border border-[#C49A59]/20 space-y-2">
+                <p className="font-sans text-[11px] font-medium tracking-[0.18em] uppercase text-[#C49A59]">
                   Notes from the Maker
                 </p>
                 <p className="text-xs text-[#EBCBC7]/90 leading-relaxed">
-                  Daily messages often get lost among endless notifications. Sentiments was built to bring warmth, patience, and meaning back to sending words to the people we care about.
+                  Daily messages often get lost among endless notifications.
+                  Sentiments was built to bring warmth, patience, and meaning
+                  back to sending words to the people we care about.
                 </p>
                 <p className="text-xs text-[#EBCBC7]/90 leading-relaxed">
-                  By moving slowly through personal cards, shared photos, and a final letter, the person opening this gift can feel truly remembered, appreciated, and understood.
+                  By moving slowly through personal cards, shared photos, and a
+                  final letter, the person opening this gift can feel truly
+                  remembered, appreciated, and understood.
                 </p>
               </div>
             </div>

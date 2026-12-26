@@ -51,6 +51,8 @@ export default function App() {
   const [musicPlaySignal, setMusicPlaySignal] = useState<number>(0);
   const [hasReceiverOpenedGift, setHasReceiverOpenedGift] =
     useState<boolean>(false);
+  const [enteringNotesFromBox, setEnteringNotesFromBox] =
+    useState<boolean>(false);
 
   // Atmosphere & Wind Gust States
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
@@ -179,6 +181,7 @@ export default function App() {
     setWorkspaceMode('recipient');
     setRecipientStage(stage);
     setCurrentNoteIdx(noteIdx);
+    setEnteringNotesFromBox(false);
     if (stage === 'notes' || stage === 'letter') {
       setHasReceiverOpenedGift(true);
     }
@@ -210,7 +213,7 @@ export default function App() {
 
       {/* Minimal Top Bar only when inside Recipient Flow so user can return to Homescreen */}
       {workspaceMode === 'recipient' && (
-        <header className="relative z-30 flex items-center justify-between px-5 sm:px-8 pt-4">
+        <header className="relative z-20 flex items-center justify-between px-5 sm:px-8 pt-4">
           <button
             type="button"
             onClick={() => {
@@ -262,6 +265,7 @@ export default function App() {
                   setHasReceiverOpenedGift(true);
                   setMusicPlaySignal((prev) => prev + 1);
                   setCurrentNoteIdx(0);
+                  setEnteringNotesFromBox(true);
                   setRecipientStage('notes');
                   logAppEvent(
                     'GIFT_OPENED',
@@ -285,7 +289,10 @@ export default function App() {
                   globalQuotesEnabled && gift.showBackgroundQuotes !== false
                 }
                 themeId={gift.themeId}
-                onBackToOpening={() => setRecipientStage('opening')}
+                onBackToOpening={() => {
+                  setEnteringNotesFromBox(false);
+                  setRecipientStage('opening');
+                }}
                 onPrev={handlePrevNote}
                 onNext={handleNextNote}
                 onSelectNoteIndex={(idx) => {
@@ -300,6 +307,8 @@ export default function App() {
                 }}
                 onWindGust={handleTriggerWind}
                 reducedMotion={reducedMotion}
+                enteringFromGiftBox={enteringNotesFromBox}
+                onBoxEntranceComplete={() => setEnteringNotesFromBox(false)}
               />
             )}
 
@@ -307,6 +316,7 @@ export default function App() {
               <FinalLetterScreen
                 gift={gift}
                 onBackToLastNote={() => {
+                  setEnteringNotesFromBox(false);
                   setCurrentNoteIdx(gift.notes.length - 1);
                   setRecipientStage('notes');
                 }}
